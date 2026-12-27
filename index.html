@@ -43,6 +43,7 @@ input,select,button{font:inherit;color:inherit}
 #capPrev{display:block;max-width:100%;max-height:34vh;margin:0 auto 4px;border-radius:8px;background:#333}
 .capsec{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 0;border-top:1px solid #333}.capsec h4{width:100%;margin:0;font-size:13px;color:#aaa;font-weight:600}
 #capBox label{display:flex;align-items:center;gap:6px}#capBox select,#capBox input[type=text],#capBox textarea{background:#222;color:#fff;border:1px solid #555;border-radius:6px;padding:7px;font:inherit}#capTx{width:100%;box-sizing:border-box;resize:vertical}#capPre,#capPreName{flex:1;min-width:150px}#capGps,#capHdg{width:100%;color:#aaa;font-size:12px}#capGps:empty,#capHdg:empty{display:none}
+#capList{width:100%}.caprow{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid #262626}.capjoin{color:#f4b400;font-size:12px}.capmv{margin-left:auto;display:flex;gap:6px}.capmv button{width:40px;height:34px;border-radius:6px;border:1px solid #555;background:#222;color:#fff;font:inherit}.capmv button:disabled{opacity:.3}
 #camView{overflow:hidden}#camFrame{position:absolute;box-shadow:0 0 0 2000px rgba(0,0,0,.62);outline:1px solid #fff8;pointer-events:none}#camHdg{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#0008;border-radius:12px;padding:3px 10px;font-size:13px;pointer-events:none}
 #camTools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 6px 6px}#camBox #camTools .tg{white-space:nowrap;padding:7px 9px}#camBox .tg{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1px solid #555;background:none;color:#ddd;font:inherit;font-size:13px}
 #camBox .tg[aria-pressed=true]{background:#f4b400;border-color:#f4b400;color:#111}#camBox [hidden]{display:none!important}
@@ -489,7 +490,7 @@ body{padding-bottom:64px}
   <div id="capBox" hidden><div class="caphead"><b>Pengaturan cap</b><button class="btn pri" id="capDone">Selesai</button></div>
     <canvas id="capPrev" aria-label="Contoh hasil cap"></canvas>
     <div class="capsec"><label><input type="checkbox" data-cap="on"><b>Pakai cap di foto</b></label></div>
-    <div class="capsec"><h4>Data yang ditampilkan</h4><label><input type="checkbox" data-cap="sta">STA</label><label><input type="checkbox" data-cap="cond">Kondisi</label><label><input type="checkbox" data-cap="item">Nama item</label><label><input type="checkbox" data-cap="kegiatan">Kegiatan</label><label><input type="checkbox" data-cap="ruas">Ruas</label><label><input type="checkbox" data-cap="date">Tanggal</label><label><input type="checkbox" data-cap="time">Jam</label><label><input type="checkbox" data-cap="gps">GPS</label><span id="capGps"></span></div>
+    <div class="capsec"><h4>Data dan urutan baris (atas ke bawah)</h4><div id="capList"></div><span id="capGps"></span></div>
     <div class="capsec"><h4>Teks sendiri (Enter untuk baris baru)</h4><textarea id="capTx" data-cap="text" rows="4" maxlength="400" placeholder="Contoh:&#10;REHABILITASI JALAN&#10;RUAS SAUSU - TAMBU"></textarea></div>
     <div class="capsec"><h4>Tampilan teks</h4><label>Letak<select data-cap="pos"><option value="tl">Kiri atas</option><option value="tc">Tengah atas</option><option value="tr">Kanan atas</option><option value="bl">Kiri bawah</option><option value="bc">Tengah bawah</option><option value="br">Kanan bawah</option></select></label><label>Ukuran<select data-cap="size"><option value="0.75">Kecil</option><option value="1">Sedang</option><option value="1.3">Besar</option></select></label><label>Warna<select data-cap="color"><option value="#ffffff">Putih</option><option value="#ffd400">Kuning</option></select></label><label>Latar<select data-cap="bg"><option value="0">Tanpa</option><option value="0.3">Tipis</option><option value="0.45">Sedang</option><option value="0.7">Gelap</option></select></label></div>
     <div class="capsec"><h4>Logo</h4><label><input type="checkbox" data-cap="logo">Tampilkan logo</label><label>Letak<select data-cap="logoPos"><option value="tl">Kiri atas</option><option value="tc">Tengah atas</option><option value="tr">Kanan atas</option><option value="bl">Kiri bawah</option><option value="bc">Tengah bawah</option><option value="br">Kanan bawah</option></select></label><button class="btn" id="capLogoPick">Pilih gambar logo</button><input type="file" id="capLogoF" accept="image/*" hidden></div>
@@ -1624,12 +1625,22 @@ function camShow(mode, msg){ const rev = mode === 'rev'; cam.mode = mode;
   camOpts(); hdgShow();
   $('#camMsg').hidden = !msg; $('#camMsg').textContent = msg || ''; camGhostFit(); }
 /* cap di foto: pengaturan milik perangkat, bawaan mati */
-const capSet = {on:false, sta:true, cond:true, item:false, kegiatan:false, ruas:false, date:true, time:true, gps:false, pos:'bl', text:'', size:'1', color:'#ffffff', bg:'0.45', logo:false, logoPos:'tr', compass:false, hdgPos:'tl', ratio:'', presets:[]};
+const capSet = {on:false, sta:true, cond:true, item:false, kegiatan:false, ruas:false, date:true, time:true, gps:false, pos:'bl', text:'', size:'1', color:'#ffffff', bg:'0.45', logo:false, logoPos:'tr', compass:false, hdgPos:'tl', ratio:'', showText:true, joinSC:true, joinDT:true, order:['sta','cond','item','kegiatan','ruas','date','time','gps','text'], presets:[]};
 let geo = null, geoW = null, geoErr = '', capSeq = 0, hdg = null, capLogo = null, capBase = null;
 const geoFresh = () => geo && Date.now() - geo.at < 120000;
 const hdgFresh = () => hdg && Date.now() - hdg.at < 5000 ? hdg.v : null;
 const MATA = ['U','TL','T','TG','S','BD','B','BL'];
 const hdgName = v => `${MATA[Math.round(v/45) % 8]} ${Math.round(v) % 360}\u00b0`;
+/* urutan baris cap: STA+Kondisi dan Tanggal+Jam bisa satu baris */
+const CAP_NAME = {sta:'STA', cond:'Kondisi', item:'Nama item', kegiatan:'Kegiatan', ruas:'Ruas', date:'Tanggal', time:'Jam', gps:'GPS', text:'Teks sendiri'};
+const CAP_PAIR = [['sta','cond','joinSC','  |  '], ['date','time','joinDT','  ']];
+function capOrd(){ const all = Object.keys(CAP_NAME), ord = [...new Set([...(capSet.order || []), ...all])].filter(k => all.includes(k)), rows = [], done = new Set();
+  for (const k of ord) { if (done.has(k)) continue; const pr = CAP_PAIR.find(x => (x[0] === k || x[1] === k) && capSet[x[2]]);
+    const r = pr ? ord.filter(x => x === pr[0] || x === pr[1]) : [k]; r.forEach(x => done.add(x)); rows.push(r); }
+  return rows; }
+function capListDraw(){ const rows = capOrd(), seen = new Set();
+  $('#capList').innerHTML = rows.map((r, i) => { const pr = CAP_PAIR.find(x => r.includes(x[0]) || r.includes(x[1])), join = pr && !seen.has(pr[2]) && seen.add(pr[2]);
+    return `<div class="caprow">${r.map(k => `<label><input type="checkbox" data-cap="${k === 'text' ? 'showText' : k}">${CAP_NAME[k]}</label>`).join('')}${join ? `<label class="capjoin"><input type="checkbox" data-cap="${pr[2]}">Gabung</label>` : ''}<span class="capmv"><button type="button" data-mv="${i}" data-d="-1" aria-label="Naikkan"${i ? '' : ' disabled'}>\u25b2</button><button type="button" data-mv="${i}" data-d="1" aria-label="Turunkan"${i < rows.length - 1 ? '' : ' disabled'}>\u25bc</button></span></div>`; }).join(''); }
 const capSaveSet = () => idb('kv','put','cap',{...capSet}).catch(() => {});
 function capUi(){ $$('[data-cap]').forEach(e => e.type === 'checkbox' ? e.checked = !!capSet[e.dataset.cap] : e !== document.activeElement && (e.value = capSet[e.dataset.cap]));
   $('#tgCap').setAttribute('aria-pressed', !!capSet.on);
@@ -1656,10 +1667,11 @@ function onHdg(e){ if (!(cam && capSet.on && capSet.compass)) return; let v = nu
 window.addEventListener('deviceorientationabsolute', onHdg); window.addEventListener('deviceorientation', onHdg);
 function hdgShow(){ const h = $('#camHdg'), v = hdgFresh(), on = capSet.on && capSet.compass && cam?.mode === 'live' && v != null; h.hidden = !on; if (on) h.textContent = hdgName(v); }
 function capLines(me){ const d = new Date(me.at || Date.now()), z = n => String(n).padStart(2, '0'), c = capSet, info = P.info || {}, g = P.groups.find(x => x.id === me.gid);
-  return [[c.sta && me.sta, c.cond && me.cond].filter(Boolean).join('  |  '),
-    c.item && g ? g.name : '', c.kegiatan && info.kegiatan ? 'Kegiatan: ' + info.kegiatan : '', c.ruas && info.ruas ? 'Ruas: ' + info.ruas : '',
-    [c.date && d.toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}), c.time && `${z(d.getHours())}.${z(d.getMinutes())}`].filter(Boolean).join('  '),
-    c.gps && geoFresh() ? `${geo.lat.toFixed(6)}, ${geo.lon.toFixed(6)} (\u00b1${Math.round(geo.acc)} m)` : '', ...String(c.text || '').split('\n').map(t => t.trim())].filter(Boolean); }
+  const val = {sta:me.sta, cond:me.cond, item:g?.name, kegiatan:info.kegiatan && 'Kegiatan: ' + info.kegiatan, ruas:info.ruas && 'Ruas: ' + info.ruas,
+    date:d.toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}), time:`${z(d.getHours())}.${z(d.getMinutes())}`,
+    gps:geoFresh() ? `${geo.lat.toFixed(6)}, ${geo.lon.toFixed(6)} (\u00b1${Math.round(geo.acc)} m)` : ''};
+  return capOrd().flatMap(r => { if (r[0] === 'text') return c.showText ? String(c.text || '').split('\n').map(t => t.trim()) : [];
+    return [r.map(k => c[k] && val[k]).filter(Boolean).join(CAP_PAIR.find(x => x.includes(r[0]))?.[3] || '')]; }).filter(Boolean); }
 /* semua unsur cap; yang berbagi sudut disusun bertumpuk */
 function capItems(me){ const c = capSet; return {lines:capLines(me), logo:c.logo ? capLogo : null, hdg:c.compass ? me.hdg ?? null : null}; }
 const capAny = it => it.lines.length || it.logo || it.hdg != null;
@@ -1710,8 +1722,9 @@ async function capGrab(){ const me = cam, v = $('#camV'), c = document.createEle
 function capPreview(){ const me = cam, c = $('#capPrev'); if (!me || !capBase) return; c.width = capBase.width; c.height = capBase.height; const x = c.getContext('2d'); x.drawImage(capBase, 0, 0);
   if (capSet.on) capPaint(x, c.width, c.height, capItems({...me, at:me.blob ? me.at : Date.now(), hdg:me.blob ? me.hdg : hdgFresh()})); }
 function capRefresh(){ if (cam?.mode === 'rev') camStamp(); if (!$('#capBox').hidden) capPreview(); }
-function capChanged(){ capSaveSet(); geoStart(); capUi(); capRefresh(); }
-$('#tgCap').onclick = async () => { await capLoad(); $('#capBox').hidden = false; capPreList(); capUi(); capGrab(); };
+function capChanged(){ capSaveSet(); geoStart(); capListDraw(); capUi(); capRefresh(); }
+$('#capList').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (!b) return; const r = capOrd(), i = +b.dataset.mv, j = i + +b.dataset.d; if (!r[i] || !r[j]) return; [r[i], r[j]] = [r[j], r[i]]; capSet.order = r.flat(); capChanged(); });
+$('#tgCap').onclick = async () => { await capLoad(); $('#capBox').hidden = false; capPreList(); capListDraw(); capUi(); capGrab(); };
 $('#capDone').onclick = () => { $('#capBox').hidden = true; camGhostFit(); };
 $('#capBox').addEventListener('input', e => { const el = e.target, k = el.dataset.cap; if (!k) return; capSet[k] = el.type === 'checkbox' ? el.checked : el.value;
   if (k === 'compass' && el.checked) window.DeviceOrientationEvent?.requestPermission?.().catch(() => {});
@@ -1722,7 +1735,7 @@ $('#capLogoF').onchange = async e => { const f = e.target.files[0]; e.target.val
   try { const bm = await decode(f), q = Math.min(1, 600/Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bm.width*q)); c.height = Math.max(1, Math.round(bm.height*q)); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
     const b = await new Promise(r => c.toBlob(r, 'image/png')); capLogo = await decode(b); await idb('kv','put','caplogo',b); capSet.logo = true; capChanged(); }
   catch (err) { toast('Gambar logo tidak bisa dibaca.'); } };
-const CAP_KEYS = ['on','sta','cond','item','kegiatan','ruas','date','time','gps','pos','text','size','color','bg','logo','logoPos','compass','hdgPos','ratio'];
+const CAP_KEYS = ['on','sta','cond','item','kegiatan','ruas','date','time','gps','pos','text','size','color','bg','logo','logoPos','compass','hdgPos','ratio','showText','joinSC','joinDT','order'];
 $('#capPreSave').onclick = () => { const name = $('#capPreName').value.trim(); if (!name) return toast('Isi nama preset dulu.'); const v = {}; CAP_KEYS.forEach(k => v[k] = capSet[k]);
   let i = capSet.presets.findIndex(x => x.name === name); if (i < 0) i = capSet.presets.push({name, v}) - 1; else capSet.presets[i].v = v; $('#capPreName').value = ''; capSaveSet(); capPreList(String(i)); toast('Preset disimpan.'); };
 $('#capPre').onchange = e => { const x = capSet.presets[e.target.value]; if (!x || e.target.value === '') return; Object.assign(capSet, x.v); capChanged(); capGrab(); camGhostFit(); };
