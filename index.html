@@ -1397,11 +1397,13 @@ $('#exGrid').onclick = async e => { const b = e.target.closest('button'); if (!b
   else { if (!await ask('Hapus foto ini?', `Foto tambahan nomor ${i + 1} akan dihapus.`, 'Hapus')) return; await dropPhoto(a[i].ph); a.splice(i, 1); }
   saveP(); renderFoto(); };
 const stCount = t => { const g = grp(); if (g.type === 'extra') return ''; const a = g.items || []; return ` <small>${a.filter(i => i.ph[t]).length}/${a.length}</small>`; };
+const staSeries = (a, b, d) => { const lo = Math.min(a, b), hi = Math.max(a, b), l = []; for (let v = lo; v <= hi + 1e-6; v += d) l.push(Math.round(v*10)/10); if (hi - l.at(-1) > .05) l.push(Math.round(hi*10)/10); return l; };
 function deretInfo(){ const a = parseSta($('#gFrom').value), b = parseSta($('#gTo').value), d = +$('#gInt').value, el = $('#deretInfo'), bt = $('#gAdd'); bt.textContent = 'Buat deret';
   if (a == null || b == null || !(d > 0) || Math.abs(b - a)/d > 3000) { el.textContent = 'Periksa isian STA dan interval.'; return; }
   const have = P.items || []; let n = 0, ada = 0;
-  for (let v = Math.min(a, b); v <= Math.max(a, b) + 1e-6; v += d) { const r = Math.round(v*10)/10; n++; if (have.some(i => Math.abs(i.sta - r) < .01)) ada++; }
-  el.textContent = `${fmtSta(Math.min(a, b), '+')} s.d. ${fmtSta(Math.max(a, b), '+')}, tiap ${d} m = ${n} STA` + (ada ? ` (${ada} sudah ada)` : ''); if (n > ada) bt.textContent = `Buat ${n - ada} STA`; }
+  const list = staSeries(a, b, d); for (const r of list) { n++; if (have.some(i => Math.abs(i.sta - r) < .01)) ada++; }
+  const akhir = list.length > 1 && Math.abs(list.at(-1) - list.at(-2) - d) > .05;
+  el.textContent = `${fmtSta(Math.min(a, b), '+')} s.d. ${fmtSta(Math.max(a, b), '+')}, tiap ${d} m = ${n} STA` + (akhir ? `, termasuk STA akhir ${fmtSta(list.at(-1), '+')}` : '') + (ada ? ` (${ada} sudah ada)` : ''); if (n > ada) bt.textContent = `Buat ${n - ada} STA`; }
 for (const q of ['#gFrom', '#gTo', '#gInt']) $(q).addEventListener('input', deretInfo);
 /* ketik 450 → 0+450 di semua kolom STA */
 document.addEventListener('change', e => { const x = e.target; if (!x.matches?.('#gFrom,#gTo,#bStart,#fFrom,#fR1,#fR2,input[data-x="sta"],input.sta,input.rsta')) return; const v = parseSta(x.value); if (v != null) x.value = fmtSta(v, '+'); }, true);
@@ -1647,9 +1649,10 @@ function camOpen(it, s, gid){
   lastSt = s;
   cam = {pid:P.id, gid:gid || grp().id, id:it.id, s, ref:r ? urls[r.k] : '', sta:'STA ' + fmtSta(it.sta, '+'), cond:stNum(s) != null ? `KONDISI ${stNum(s)}%` : stName(s).toUpperCase()};
   capLoad().then(() => { geoStart(); capUi(); if (cam?.mode === 'rev') camStamp(); });
-  if (r) $('#camGhost').src = cam.ref;
+  { const gh = $('#camGhost'), me = cam; gh.removeAttribute('src');
+    if (r) ensureUrl(r.k).then(u => { if (cam !== me || !u) return; me.ref = u; gh.onload = () => { if (cam === me && me.mode) { camOpts(); camGhostFit(); } }; gh.src = u; }); }
   $('#camGhost').style.opacity = $('#camOp').value / 100;
-  $('#camT').textContent = `KONDISI ${stNum(s) != null ? stNum(s) + '%' : stName(s)} · STA ${fmtSta(it.sta, '+')}` + (it.ph[s] ? ' · sudah ada foto' : '');
+  $('#camT').textContent = `KONDISI ${stNum(s) != null ? stNum(s) + '%' : stName(s)} · STA ${fmtSta(it.sta, '+')}` + (it.ph[s] ? ' · sudah ada foto' : '') + (zero && s !== zero && !r ? ' · belum ada foto 0%, tanpa bayangan' : '');
   const nx = camNextItem(); $('#camNext').dataset.has = nx ? '1' : ''; $('#camNext span').textContent = nx ? 'Lanjut ' + fmtSta(nx.sta, '+') : '';
   if (camNo || !navigator.mediaDevices?.getUserMedia) { if (navigator.userActivation && !navigator.userActivation.isActive) return camShow('msg', 'Ketuk "Kamera HP" untuk memotret.'); return camNative(); }
   camLive(); }
@@ -1660,11 +1663,12 @@ function camOpenEx(x, gid){
   if (camNo || !navigator.mediaDevices?.getUserMedia) { if (navigator.userActivation && !navigator.userActivation.isActive) return camShow('msg', 'Ketuk "Kamera HP" untuk memotret.'); return camNative(); }
   camLive(); }
 async function camLive(){ const me = cam; camShow('live', 'Membuka kamera…');
-  try { const st = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:4096}, height:{ideal:3072}}});
+  try { const open = () => navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:4096}, height:{ideal:3072}}});
+    let st; for (let n = 0; ; n++) { try { st = await open(); break; } catch (e) { if (n >= 2 || /NotAllowed|NotFound|Security/.test(e.name)) throw e; await new Promise(r => setTimeout(r, 500)); if (cam !== me) return; } }
     if (cam !== me) return st.getTracks().forEach(t => t.stop());
     stopCam(); me.stream = st; $('#camV').srcObject = st; $('#camV').play().catch(() => {}); camShow('live');
     $('#tgTorch').hidden = !st.getVideoTracks()[0].getCapabilities?.().torch; }
-  catch (e) { if (cam !== me) return; camNo = true; camShow('msg', 'Kamera dalam aplikasi tidak bisa dibuka. Ketuk "Kamera HP".'); } }
+  catch (e) { if (cam !== me) return; if (/NotAllowed|NotFound|Security/.test(e.name)) camNo = true; camShow('msg', 'Kamera dalam aplikasi tidak bisa dibuka. Ketuk "Kamera HP".'); } }
 function camReview(blob, native){ stopCam(); if (cam.shotUrl) URL.revokeObjectURL(cam.shotUrl);
   cam.blob = blob; cam.native = native; cam.shotUrl = URL.createObjectURL(blob); $('#camShot').src = cam.shotUrl; camShow('rev'); camStamp(); }
 $('#camSnap').onclick = () => { const v = $('#camV'); if (!cam || !v.videoWidth) return; const me = cam, c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
@@ -1771,7 +1775,7 @@ $('#gAdd').onclick = () => { const a = parseSta($('#gFrom').value), b = parseSta
   if (a == null || b == null || !(d > 0)) return toast('Periksa isian STA dan interval.');
   if ((b - a)/d > 3000) return toast('Deret terlalu panjang, maksimal 3000 STA sekali buat.');
   if ($('#gReplace').checked) P.items = P.items.filter(i => STAGES.some(s => i.ph[s]));
-  let n = 0; for (let v = Math.min(a, b); v <= Math.max(a, b) + 1e-6; v += d) { const r = Math.round(v*10)/10; if (!P.items.some(i => Math.abs(i.sta - r) < .01)) { P.items.push({id:uid(), sta:r, seg, ph:{}}); n++; } }
+  let n = 0; for (const r of staSeries(a, b, d)) { if (!P.items.some(i => Math.abs(i.sta - r) < .01)) { P.items.push({id:uid(), sta:r, seg, ph:{}}); n++; } }
   P.lastInt = d; sortItems(); saveP(); renderFoto(); toast(n + ' STA ditambahkan'); };
 $('#clrEmpty').onclick = async () => { const e = P.items.filter(i => !STAGES.some(s => i.ph[s])); if (!e.length) return toast('Semua STA sudah punya foto.');
   if (!await ask('Hapus STA tanpa foto?', e.length + ' STA yang belum punya foto sama sekali akan dihapus dari daftar.', 'Hapus')) return;
