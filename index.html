@@ -165,21 +165,38 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
     <div class="lgrid" id="exGrid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
   </div>
   <div id="stdFoto">
-  <details class="grp" id="gAddBox"><summary>Tambah STA &amp; unggah foto</summary><div>
-  <div class="tools">
-    <div class="card">
+  <details class="grp" id="gKel"><summary><span id="gKelT">Kelola item, tahap &amp; hapus</span></summary><div>
+    <h3>Item pekerjaan</h3>
+    <div class="btns" id="gBar2" style="margin-bottom:10px"></div>
+    <div class="btns"><button class="btn sm pri" id="gNew">+ Item</button><button class="btn sm" id="gRen">Ganti nama</button><button class="btn sm" id="gUp" aria-label="Geser ke kiri">◀</button><button class="btn sm" id="gDown" aria-label="Geser ke kanan">▶</button><button class="btn sm bad" id="gDel">Hapus item</button></div>
+    <p class="note" id="gNote" style="margin-bottom:0"></p>
+    <div id="kelStd">
+  <div class="sub">
+    <h3 id="stH">Tahap foto</h3>
+    <div class="stagebar" id="stBar" style="margin:0 0 8px"></div>
+    <div class="btns"><button class="btn sm pri" id="stNew">+ Tahap</button><button class="btn sm" id="stRen">Ganti nama</button><button class="btn sm" id="stUp" aria-label="Geser ke kiri">◀</button><button class="btn sm" id="stDown" aria-label="Geser ke kanan">▶</button><button class="btn sm bad" id="stDel">Hapus tahap</button></div>
+    <p class="note" style="margin-bottom:0">Angka = STA yang sudah berfoto pada pilihan ini. Tambah, ganti nama, hapus, dan urutan tahap berlaku untuk semua item (urutan di sini = urutan cetak).</p>
+  </div>
+    <div class="sub" id="selHome"><h3>Pilih, pindahkan, hapus massal</h3><div id="selWrap"><div class="btns" style="margin-top:12px"><button class="btn sm" id="selMode">Pilih STA</button><span id="selBar" class="btns hide"><button class="btn sm" id="selAll">Pilih semua</button><button class="btn sm" id="selNone">Batal pilih</button><span class="note" id="selInfo" style="margin:0"></span></span><span style="flex:1"></span><button class="btn sm" id="mvBtn">Pindahkan ke item…</button><button class="btn sm bad" id="bulkDel">Hapus massal…</button></div></div></div>
+    </div>
+  </div></details>
+  <div id="galBar" class="banner" hidden><span id="galMsg"></span><div class="btns" style="margin-top:8px"><button class="btn sm pri" id="galOpen">Simpan ke galeri</button></div></div>
+  <details class="grp" id="gAddBox"><summary><span id="gAddT">Tambah STA &amp; unggah foto</span></summary><div>
+  <div class="stagebar" id="atBar"><button class="chip" data-at="deret" aria-pressed="true">Deret STA</button><button class="chip" data-at="unggah" aria-pressed="false">Unggah foto</button><button class="chip" data-at="tanpa" aria-pressed="false">Tanpa STA</button></div>
+    <div class="card" data-pane="deret">
       <h3>Buat deret STA sekaligus</h3>
-      <div class="fields">
+      <div class="fields" id="deretF">
         <label class="f">Dari STA<input id="gFrom" value="0+000" inputmode="decimal"></label>
         <label class="f">Sampai STA<input id="gTo" value="0+500" inputmode="decimal"></label>
         <label class="f">Interval (m)<input id="gInt" type="number" value="50" min="1"></label>
         <label class="f">Segmen<input id="gSeg" value="" placeholder="opsional"></label>
       </div>
       <label class="f chk"><input type="checkbox" id="gReplace" checked> Hapus dulu STA yang belum punya foto</label>
+      <p id="deretInfo" style="margin:8px 0;font-weight:600"></p>
       <div class="btns" style="margin-top:8px"><button class="btn pri" id="gAdd">Buat deret</button><button class="btn" id="addOne">+ STA berikutnya</button><button class="btn bad" id="clrEmpty">Hapus STA tanpa foto</button></div>
       <p class="note" id="addOneNote" style="margin-bottom:0"></p>
     </div>
-    <div class="card">
+    <div class="card hide" data-pane="unggah">
       <h3>Unggah banyak foto sekaligus</h3>
       <p class="note">Aplikasi membaca nama file untuk menentukan STA. Sebelum disimpan, semua foto ditampilkan bersama STA dan tahapnya untuk dicek. Nama file asli di perangkat Anda tidak berubah.</p>
       <div class="fields">
@@ -191,12 +208,13 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
         <label class="f bO">Posisi teks<select id="oPos"><option value="kb">Kiri bawah</option><option value="nb">Kanan bawah</option><option value="ka">Kiri atas</option><option value="na">Kanan atas</option></select></label>
       </div>
       <p class="note" id="bHint" style="margin:8px 0 0"></p>
-      <label class="f" style="margin-top:12px">Kualitas simpan foto (kembali ke Standar setiap aplikasi dibuka)<select class="in" id="upq"><option value="std">Standar – maks. 2000 px (hemat ruang)</option><option value="high">Tinggi – maks. 3000 px</option><option value="ori">Asli – tanpa diperkecil (paling besar)</option></select></label>
       <div class="btns" style="margin-top:12px"><span class="btn dark file">Pilih foto…<input type="file" id="bFiles" accept="image/*" multiple></span><span class="btn file">Pilih file ZIP…<input type="file" id="bZip" accept=".zip,application/zip,application/x-zip-compressed" multiple></span></div>
+      <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Pengaturan lain</summary>
+      <label class="f" style="margin-top:12px">Kualitas simpan foto (kembali ke Standar setiap aplikasi dibuka)<select class="in" id="upq"><option value="std">Standar – maks. 2000 px (hemat ruang)</option><option value="high">Tinggi – maks. 3000 px</option><option value="ori">Asli – tanpa diperkecil (paling besar)</option></select></label>
       <p class="note" style="margin:8px 0 0">Di HP Android nama file foto sering diganti sistem. Agar nama asli tetap terbaca, kompres foto menjadi ZIP di aplikasi File, lalu pilih lewat <b>Pilih file ZIP…</b></p>
+      </details>
     </div>
-  </div>
-  <div class="card" style="margin-top:16px">
+  <div class="card hide" data-pane="tanpa">
     <h3>Foto tanpa STA</h3>
     <p class="note">Untuk foto yang tidak punya keterangan STA, misalnya foto pelaksanaan pekerjaan yang dipakai sebagai kondisi 50%. Foto dicetak setelah foto ber-STA pada tahap yang sama, sesuai urutan di sini.</p>
     <div class="stagebar" id="lsTabs" style="margin:0 0 10px"></div>
@@ -205,22 +223,6 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
   </div>
   </div></details>
   <details class="grp" id="gChk"><summary><span>Cek kelengkapan foto<span class="note gsum" id="chkSum"></span></span></summary><div id="chkBody"></div></details>
-  <details class="grp" id="gKel"><summary><span id="gKelT">Kelola item, tahap &amp; hapus</span></summary><div>
-    <h3>Item pekerjaan</h3>
-    <div class="btns" id="gBar2" style="margin-bottom:10px"></div>
-    <div class="btns"><button class="btn sm pri" id="gNew">+ Item</button><button class="btn sm" id="gRen">Ganti nama</button><button class="btn sm" id="gUp" aria-label="Geser ke kiri">◀</button><button class="btn sm" id="gDown" aria-label="Geser ke kanan">▶</button><button class="btn sm bad" id="gDel">Hapus item</button></div>
-    <p class="note" id="gNote" style="margin-bottom:0"></p>
-    <div id="kelStd">
-  <div class="sub">
-    <h3>Tahap foto</h3>
-    <div class="stagebar" id="stBar" style="margin:0 0 8px"></div>
-    <div class="btns"><button class="btn sm pri" id="stNew">+ Tahap</button><button class="btn sm" id="stRen">Ganti nama</button><button class="btn sm" id="stUp" aria-label="Geser ke kiri">◀</button><button class="btn sm" id="stDown" aria-label="Geser ke kanan">▶</button><button class="btn sm bad" id="stDel">Hapus tahap</button></div>
-    <p class="note" style="margin-bottom:0">Berlaku untuk semua item. Urutan di sini adalah urutan cetak.</p>
-  </div>
-    <div class="sub" id="selHome"><h3>Pilih, pindahkan, hapus massal</h3><div id="selWrap"><div class="btns" style="margin-top:12px"><button class="btn sm" id="selMode">Pilih STA</button><span id="selBar" class="btns hide"><button class="btn sm" id="selAll">Pilih semua</button><button class="btn sm" id="selNone">Batal pilih</button><span class="note" id="selInfo" style="margin:0"></span></span><span style="flex:1"></span><button class="btn sm" id="mvBtn">Pindahkan ke item…</button><button class="btn sm bad" id="bulkDel">Hapus massal…</button></div></div></div>
-    </div>
-  </div></details>
-  <div id="galBar" class="banner" hidden><span id="galMsg"></span><div class="btns" style="margin-top:8px"><button class="btn sm pri" id="galOpen">Simpan ke galeri</button></div></div>
   <div id="selTop"></div>
   <div class="list" id="list"></div>
   <p class="note hide" id="noHit">Tidak ada STA yang cocok.</p>
@@ -278,6 +280,12 @@ body.zoomed .prevbox{overflow:auto}body.zoomed .pages .paper,body.zoomed #fmtPre
 .tb.clr{flex-direction:column;gap:2px;padding:2px 6px}.tb.clr span,.tb.clr svg{line-height:16px;height:18px}.tb.clr input{width:24px;height:9px;padding:0;border:0;background:none;cursor:pointer}.tb.clr input::-webkit-color-swatch-wrapper{padding:0}.tb.clr input::-webkit-color-swatch{border:1px solid var(--ln)}#edSheet [data-tf="t"],#edSheet [data-tf="al"],#edSheet [data-tup],#edSheet [data-tdown]{display:none}#gAll .shhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}#gAll .shhead .note{display:block;margin:0}[data-fmt][aria-pressed=true]{background:#0f766e;color:#fff}#edSheet .shhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}#edSheet .shhead .note{display:block;margin:0}
 body.sheeton{padding-bottom:48vh}body.sheeton #undoBar{bottom:calc(46vh + 8px)!important}
 @media(min-width:960px){#edSheet,#gAll{left:auto;width:420px;top:0;max-height:none;border-top:0;border-left:2px solid var(--asp)}body.sheeton{padding-bottom:0;padding-right:420px}body.sheeton #undoBar{bottom:12px!important;right:432px!important}}
+#gAddBox .card{border:0;padding:0;margin:0;background:none;box-shadow:none}
+#gAddBox .fields{display:grid;gap:8px;align-items:end}#gAddBox .fields .f{min-width:0;margin:0}#gAddBox .fields input,#gAddBox .fields select{width:100%;min-width:0;padding-left:8px;padding-right:6px}
+#deretF{grid-template-columns:repeat(3,minmax(0,1fr))}#deretF .f:last-child{grid-column:1/-1}
+#gAddBox [data-pane=unggah] .fields{grid-template-columns:repeat(2,minmax(0,1fr))}#gAddBox [data-pane=unggah] .fields .f:first-child{grid-column:1/-1}
+#gAdd,#addOne{flex:1 1 40%;min-width:max-content;padding-left:8px;padding-right:8px;white-space:nowrap}
+body:has(#gAddBox[open]) #fbar{display:none}body:has(#gAddBox[open]) #undoBar .btn{width:36px;height:36px;min-height:36px;padding:0;font-size:18px;opacity:.6}body:has(#gAddBox[open]) #undoBar .lb{display:none}
 .stagebar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 .chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ln);background:var(--soft);font:700 18px "Barlow Condensed",sans-serif;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--asp);color:var(--acc);border-color:var(--asp)}
@@ -1342,7 +1350,8 @@ function renderGroups(){ const g = grp(), ex = g.type === 'extra', it = g.type =
   $('#gBar').innerHTML = P.groups.map(x => `<button class="chip" data-g="${x.id}" aria-pressed="${x === g}">${esc(x.name)}</button>`).join('');
   $('#gUp').disabled = $('#gDown').disabled = $('#gDel').disabled = !it; $('#gRen').disabled = ex;
   const nm = g.name.length > 18 ? g.name.slice(0, 17) + '…' : g.name;
-  $('#gKelT').textContent = 'Kelola · ' + (it ? 'Item: ' : '') + nm; $('#gRen').textContent = ex ? 'Ganti nama' : 'Ganti nama ' + nm; $('#gDel').textContent = it ? 'Hapus item ' + nm : 'Hapus item';
+  $('#gKelT').textContent = 'Kelola · ' + (it ? 'Item: ' : '') + nm; $('#stH').textContent = 'Tahap foto · ' + (it ? 'Item: ' : '') + nm; $('#gAddT').textContent = 'Tambah STA & unggah · ' + (it ? 'Item: ' : '') + nm;
+  if (ex) $('#stdFoto').before($('#gPrev')); else { $('#gChk').after($('#gPrev')); deretInfo(); } $('#gRen').textContent = ex ? 'Ganti nama' : 'Ganti nama ' + nm; $('#gDel').textContent = it ? 'Hapus item ' + nm : 'Hapus item';
   $('#gBar2').innerHTML = P.groups.filter(x => x.type !== 'extra').map(x => `<button class="chip" data-g="${x.id}" aria-pressed="${x === g}">${esc(x.name)}</button>`).join('');
   $('#gNote').textContent = it ? `Nama item bisa ditulis di kop dengan {item}.` : ex ? 'Foto bebas di luar item.' : `${g.name}: dokumentasi keseluruhan per STA, tanpa nama item di kop. Bisa diganti nama, tidak bisa dihapus atau digeser.`;
   $('#exCard').classList.toggle('hide', !ex); $('#stdFoto').classList.toggle('hide', ex);
@@ -1371,9 +1380,19 @@ $('#exGrid').onclick = async e => { const b = e.target.closest('button'); if (!b
     try { const r = await toJpeg(await decode(await idb('ph','get',f.k)), 4000, .9, 1); await dropPhoto(f); delete f.gk; f.k = uid(); await idb('ph','put',f.k,r.b); urls[f.k] = URL.createObjectURL(r.b); f.w = r.w; f.h = r.h; } catch (err) { toast('Gagal memutar foto'); } busy(); }
   else { if (!await ask('Hapus foto ini?', `Foto tambahan nomor ${i + 1} akan dihapus.`, 'Hapus')) return; await dropPhoto(a[i].ph); a.splice(i, 1); }
   saveP(); renderFoto(); };
+const stCount = t => { const g = grp(); if (g.type === 'extra') return ''; const a = g.items || []; return ` <small>${a.filter(i => i.ph[t]).length}/${a.length}</small>`; };
+function deretInfo(){ const a = parseSta($('#gFrom').value), b = parseSta($('#gTo').value), d = +$('#gInt').value, el = $('#deretInfo'), bt = $('#gAdd'); bt.textContent = 'Buat deret';
+  if (a == null || b == null || !(d > 0) || Math.abs(b - a)/d > 3000) { el.textContent = 'Periksa isian STA dan interval.'; return; }
+  const have = P.items || []; let n = 0, ada = 0;
+  for (let v = Math.min(a, b); v <= Math.max(a, b) + 1e-6; v += d) { const r = Math.round(v*10)/10; n++; if (have.some(i => Math.abs(i.sta - r) < .01)) ada++; }
+  el.textContent = `${fmtSta(Math.min(a, b), '+')} s.d. ${fmtSta(Math.max(a, b), '+')}, tiap ${d} m = ${n} STA` + (ada ? ` (${ada} sudah ada)` : ''); if (n > ada) bt.textContent = `Buat ${n - ada} STA`; }
+for (const q of ['#gFrom', '#gTo', '#gInt']) $(q).addEventListener('input', deretInfo);
+/* ketik 450 → 0+450 di semua kolom STA */
+document.addEventListener('change', e => { const x = e.target; if (!x.matches?.('#gFrom,#gTo,#bStart,#fFrom,#fR1,#fR2,input[data-x="sta"],input.sta,input.rsta')) return; const v = parseSta(x.value); if (v != null) x.value = fmtSta(v, '+'); }, true);
+$('#atBar').onclick = e => { const b = e.target.closest('[data-at]'); if (!b) return; $$('#atBar [data-at]').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('#gAddBox [data-pane]').forEach(x => x.classList.toggle('hide', x.dataset.pane !== b.dataset.at)); };
 function syncStages(){ useStages(P); if (!STAGES.includes(lsSt)) lsSt = STAGES[0]; if (!STAGES.includes(stSel)) stSel = STAGES[0];
   const opts = STAGES.map(t => `<option value="${t}">${esc(stName(t))}</option>`).join(''), b = $('#bStage'), v = b.value; b.innerHTML = opts; b.value = STAGES.includes(v) ? v : STAGES[0];
-  $('#stBar').innerHTML = STAGES.map(t => `<button class="chip" data-stg="${t}" aria-pressed="${t === stSel}">${esc(stName(t))}</button>`).join('');
+  $('#stBar').innerHTML = STAGES.map(t => `<button class="chip" data-stg="${t}" aria-pressed="${t === stSel}">${esc(stName(t))}${stCount(t)}</button>`).join('');
   const boxes = (v2, on) => `<label class="f chk"><input type="checkbox" ${v2}${on ? ' checked' : ''}> `;
   $('#mdStages').innerHTML = STAGES.map(t => boxes(`value="${t}"`, true) + esc(stName(t)) + '</label>').join(''); }
 const allStagePh = id => P.groups.flatMap(g => (g.items || []).map(it => it.ph[id]).concat((g.loose?.[id] || []).map(l => l.ph))).filter(Boolean);
@@ -2528,7 +2547,7 @@ $('#gFmtBody').addEventListener('change', e => { const el = e.target; if (el.id 
   ovClean(g); } saveP(); renderGFmt(); redrawPrev(); });
 $('#gFmtBody').addEventListener('click', e => { if (!e.target.closest('#gReset') || !gScope) return; stTargets().forEach(g => { delete g.stOv?.[gScope]; ovClean(g); }); saveP(); renderGFmt(); redrawPrev(); });
 function renderGPrev(){ if (!P) return; if (!$('#gPrev').open) return; const g = grp(); useStages(P); makePresets(); const st = stagesOf(P).join(), ex = g.type === 'extra';
-  $('#gPre').innerHTML = ex ? '' : PRESETS.map(([n, a], i) => `<button class="chip" data-gpi="${i}" aria-pressed="${a.join() === st}">${esc(n)}</button>`).join('');
+  $('#gPre').innerHTML = ex ? '' : PRESETS.map(([n, a], i) => `<button class="chip" data-gpi="${i}" aria-pressed="${i < STAGES.length ? stagesOf(P).includes(a[0]) : a.join() === st}">${esc(n)}</button>`).join('');
   $('#gArrL').classList.toggle('hide', ex || stagesOf(P).length < 2); $('#gArr').value = P.arr || 'sta'; $('#gDpi').value = $('#dpi').value; $('#gMg').setAttribute('aria-pressed', mgOn);
   const L = buildDoc(g.id), meta = L.parts.flatMap(p => p.pages.map(() => p));
   $('#gCount').textContent = L.count ? L.pages.length + ' halaman' : 'Belum ada foto';
@@ -2542,7 +2561,9 @@ function renderGPrev(){ if (!P) return; if (!$('#gPrev').open) return; const g =
 bindMg($('#gPages'), (gid, k, val, stage) => { const g = groupOf(gid), v = mmClamp(val), toStage = stage && (gScope === stage || g.stOv?.[stage]?.['m' + k] != null);
   (toStage ? ovTarget(g, stage) : g.cfg)['m' + k] = v; saveP(); mgWarn(v); renderGFmt(); renderGPrev(); }, () => renderGPrev());
 $('#gPrev').addEventListener('toggle', renderGPrev);
-$('#gPre').onclick = e => { const b = e.target.closest('[data-gpi]'); if (!b) return; P.stages = PRESETS[+b.dataset.gpi][1].slice(); saveP(); renderGFmt(); renderGPrev(); };
+$('#gPre').onclick = e => { const b = e.target.closest('[data-gpi]'); if (!b) return; const i = +b.dataset.gpi; let v = PRESETS[i][1].slice();
+  if (i < STAGES.length) { /* tombol tahap tunggal: nyala/mati, bisa lebih dari satu */ const cur = stagesOf(P), id = v[0]; v = STAGES.filter(x => x === id ? !cur.includes(id) : cur.includes(x)); if (!v.length) return toast('Pilih minimal satu tahap.'); }
+  P.stages = v; saveP(); renderGFmt(); renderGPrev(); };
 $('#gArr').onchange = e => { P.arr = e.target.value; saveP(); renderGFmt(); renderGPrev(); };
 $('#gDpi').onchange = e => { $('#dpi').value = e.target.value; };
 $('#gMg').onclick = () => { mgOn = !mgOn; renderGPrev(); };
