@@ -173,7 +173,7 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
         <label class="f">Dari STA<input id="gFrom" value="0+000" inputmode="decimal"></label>
         <label class="f">Sampai STA<input id="gTo" value="0+500" inputmode="decimal"></label>
         <label class="f">Interval (m)<input id="gInt" type="number" value="50" min="1"></label>
-        <label class="f">Segmen<input id="gSeg" value="SEGMEN I"></label>
+        <label class="f">Segmen<input id="gSeg" value="" placeholder="opsional"></label>
       </div>
       <label class="f chk"><input type="checkbox" id="gReplace" checked> Hapus dulu STA yang belum punya foto</label>
       <div class="btns" style="margin-top:8px"><button class="btn pri" id="gAdd">Buat deret</button><button class="btn" id="addOne">+ STA berikutnya</button><button class="btn bad" id="clrEmpty">Hapus STA tanpa foto</button></div>
@@ -671,14 +671,15 @@ const signH = c => (+c.sign?.h || 30)*Math.max(1, signPlan(c).tiers);
 const capCount = c => (c.showCap === false ? 0 : 1) + (c.extraRows || []).length;
 const boxSide = (c, b) => b.side || (c.sidePos === 'left' ? 'L' : 'R');
 const sideW = (c, sd) => c.showSide !== false && (c.box || []).some(b => b.on && boxSide(c, b) === sd) ? (+c['sideW' + sd] || +c.sideW || 10) : 0;
-const sideList = (c, topH) => ['L', 'R'].map(sd => ({sd, w:sideW(c, sd), boxes:sideW(c, sd) ? sideBoxes(c, topH, sd) : []})).filter(q => q.w);
+const segOff = (b, it) => !!it && /\{segmen\}/.test(b.t) && !/\{(sta|tahap|catatan|ruas|tahun|item)\}/.test(b.t) && (!!it.loose || !String(it.seg || '').trim());
+const sideList = (c, topH, it) => ['L', 'R'].map(sd => ({sd, w:sideW(c, sd), boxes:sideW(c, sd) ? sideBoxes(c, topH, sd, it) : []})).filter(q => q.w);
 /* letak tiap baris keterangan: true = di atas foto (urutan sama dengan capRows) */
 const rowTops = c => (c.showCap === false ? [] : [c.capPos === 'top']).concat((c.extraRows || []).map(r => (r.pos || c.capPos) === 'top'));
 /* potongan tinggi gabungan kolom kiri dan kanan, untuk Word dan Excel */
 function sideCuts(sides, topH){ const cut = [0]; sides.flatMap(q => q.boxes.flatMap(b => [b.y, b.y + b.h])).concat(topH).sort((a, b) => a - b).forEach(v => { if (v - cut.at(-1) > .3) cut.push(v); });
   const at = v => cut.reduce((k, x, i) => Math.abs(x - v) < Math.abs(cut[k] - v) ? i : k, 0);
   return {hs:cut.slice(1).map((v, i) => v - cut[i]), span:b => { const a = at(b.y); return [a, Math.max(a, at(b.y + b.h) - 1)]; }}; }
-function sideBoxes(c, topH, sd){ const all = (c.box || []).map((b, i) => ({...b, i})).filter(b => b.on && boxSide(c, b) === sd); if (!all.length) return [];
+function sideBoxes(c, topH, sd, it){ const all = (c.box || []).map((b, i) => ({...b, i})).filter(b => b.on && boxSide(c, b) === sd && !segOff(b, it)); if (!all.length) return [];
   const hz = Math.min(Math.max(topH*.15, 5), 10, topH/all.length), rots = all.filter(b => b.rot), flat = all.filter(b => !b.rot);
   if (!rots.length) all.forEach(b => b.h = topH/all.length);
   else { const rest = topH - hz*flat.length, ws = rots.map(b => b.i === 1 ? .46 : b.i === 2 ? .54 : .5), sum = ws.reduce((a, b) => a + b, 0); flat.forEach(b => b.h = hz); rots.forEach((b, k) => b.h = rest*ws[k]/sum); }
@@ -740,7 +741,7 @@ function layout(proj, demo){
       const seq = its.map(it => ({it, stg:s})).concat(L2(s)); nLoose += (loose[s] || []).length;
       if (si > 0 && proj.newPage !== false && slots.length % per) while (slots.length % per) slots.push(null);
       slots.push(...seq); }); nItems = seen.size; }
-  let isDemo = false; if (!slots.some(Boolean) && demo) { isDemo = true; slots = Array.from({length:per}, (_, i) => ({it:{free:!!free, cap:'Keterangan foto', sta:Math.floor(i/(arr === 'sta' ? cols : 1))*50, seg:'SEGMEN I', ph:{}}, stg:arr === 'sta' ? st[i % cols] : st[0]})); }
+  let isDemo = false; if (!slots.some(Boolean) && demo) { isDemo = true; slots = Array.from({length:per}, (_, i) => ({it:{free:!!free, cap:'Keterangan foto', sta:Math.floor(i/(arr === 'sta' ? cols : 1))*50, seg:'', ph:{}}, stg:arr === 'sta' ? st[i % cols] : st[0]})); }
   const capLh = +c.capLh || 1, capHs = Array(nCap).fill(RH);
   if (RH > 0) slots.forEach(sl => sl && (curItem = sl.item ?? curItem, capRows(c, sl.stg, sl.it)).forEach((row, n) => row.forEach(q => { const k = String(q.s).split('\n').length; if (k > 1) capHs[n] = Math.max(capHs[n], k*Math.min(q.pt, RH/K*.75)*K*1.2*capLh + 1.5); })));
   CH += capHs.reduce((a, h) => a + h - RH, 0);
@@ -823,7 +824,7 @@ function layout(proj, demo){
     sizing(by, bottom);
     const cell = (x, y, w, h, it, stg) => {
       const topH = h - CH - CG, sw = SW, ty = y + (capTopH > 0 ? capTopH + CG : 0);
-      const SL = sideList(c, topH).map(q => ({...q, x:q.sd === 'L' ? x : x + w - q.w}));
+      const SL = sideList(c, topH, it).map(q => ({...q, x:q.sd === 'L' ? x : x + w - q.w}));
       SL.forEach(q => q.boxes.forEach(bx => Bg(q.x, ty + bx.y, q.w, bx.h, bx.fx)));
       R(x, ty, w, topH, .6);
       SL.forEach(({sd, x:sx, w:w2, boxes}) => { const lx = sd === 'L' ? sx + w2 : sx; Ln(lx, ty, lx, ty + topH, .5);
@@ -1100,7 +1101,7 @@ async function makeDocx(D, dpi, prog){
     const im = await composeBox(c, sl, pw, ph, dpi); prog?.(++done, total); const id = addImg(im.bytes, 'jpeg');
     const rot = '<w:textDirection w:val="btLr"/><w:vAlign w:val="center"/>', bd = `<w:tcBorders>${B()}</w:tcBorders>`, sw = g.SW;
     let rows;
-    if (sw > 0) { const SL = sideList(c, topH), ct = sideCuts(SL, topH);
+    if (sw > 0) { const SL = sideList(c, topH, sl.it), ct = sideCuts(SL, topH);
       const sideTc = (q, k) => { const bx = q.boxes.find(b => { const [a, z] = ct.span(b); return k >= a && k <= z; }); if (!bx) return tc(q.w, '<w:p/>', bd);
         const [a, z] = ct.span(bx), own = `<w:tcBorders>${B('single', eighth(bx.fx))}</w:tcBorders>`;
         if (k > a) return tc(q.w, '<w:p/>', own + '<w:vMerge/>');
@@ -1210,7 +1211,7 @@ async function xlsxSheet(L, dpi, tick, XF){
     if (g.offY > 1) row(g.offY);
     for (let rr = 0; rr < g.rows; rr++) { const rs = ps.slice(rr*g.cols, rr*g.cols + g.cols); if (!rs.some(Boolean)) continue;
       const sub = g.subs?.[rr]; if (sub) { const r = row(sub.h), x = XF({pt:sub.pt, b:sub.b, fx:sub.fx || {}, box:!!sub.fx?.lw}); set(r, 1, sub.s, x); merge(r, 1, r, lastC, x); }
-      const SL = g.SW > 0 ? sideList(c, topH) : [], ct = sideCuts(SL, topH), rcs = []; let br;
+      const SL = g.SW > 0 ? sideList(c, topH) : [], sls = g.SW > 0 ? rs.map(sl => sl ? sideList(c, topH, sl.it) : null) : [], ct = sideCuts(SL.length ? sls.flatMap(x => x || []) : [], topH), rcs = []; let br;
       const photoRows = () => { br = SL.length ? ct.hs.map(h => row(h)) : [row(topH)]; };
       const capBlock = top => { if (g.CH > 0) g.capHs.forEach((h, n) => { if (!!g.tops[n] !== top) return; const k = Math.max(1, ...rs.filter(Boolean).flatMap(sl => capRows(c, sl.stg, sl.it)[n].map(q => String(q.s).split('\n').length))); rcs[n] = Array.from({length:k}, () => row(h/k)); }); };
       const has = top => g.CH > 0 && g.tops.some(t => !!t === top), gapRow = () => { if (g.CG > 0) row(g.CG); };
@@ -1219,7 +1220,7 @@ async function xlsxSheet(L, dpi, tick, XF){
       const nu = rs.reduce((a, s, i) => s ? i + 1 : a, 0), shift = g.hc && (g.cols - nu) % 2 === 0 ? (g.cols - nu)/2 : 0;
       for (let q = 0; q < g.cols; q++) { const sl = rs[q]; if (!sl) continue; const k = cp[q + shift]; curItem = sl.item ?? pageItem;
         merge(r1, k.photoC, rLast, k.photoEnd, 7); set(r1, k.photoC, null, 7);
-        SL.forEach(q => q.boxes.forEach(bx => { const [c1, c2] = k[q.sd], [i0, i1] = ct.span(bx); const x = hasFx(bx.fx) ? XF({pt:Math.min(11, +bx.pt || 11), b:bx.b, fx:bx.fx, box:true, rot:bx.rot}) : bx.rot ? 6 : (bx.b ? 5 : 9); set(br[i0], c1, boxText(c, bx.t, sl.it, sl.stg), x); merge(br[i0], c1, br[i1], c2, x); }));
+        (sls[q] || []).forEach(sd => sd.boxes.forEach(bx => { const [c1, c2] = k[sd.sd], [i0, i1] = ct.span(bx); const x = hasFx(bx.fx) ? XF({pt:Math.min(11, +bx.pt || 11), b:bx.b, fx:bx.fx, box:true, rot:bx.rot}) : bx.rot ? 6 : (bx.b ? 5 : 9); set(br[i0], c1, boxText(c, bx.t, sl.it, sl.stg), x); merge(br[i0], c1, br[i1], c2, x); }));
         capRows(c, sl.stg, sl.it).forEach((line, n) => { const sub = rcs[n]; if (!sub) return; let a = 0; line.forEach(q => { const c1 = k.at(a); a += q.f; const c2 = Math.max(c1, k.at(a) - 1), ln = String(q.s).split('\n'), plain = !hasFx(q.fx) && q.pt === (+c.capPt || 10) && q.b === !!c.capBold;
           if (sub.length < 2) { const x = plain ? (c.capBold ? 10 : 9) : XF({pt:Math.min(14, q.pt), b:q.b, fx:q.fx, box:true, shrink:true}); set(sub[0], c1, q.s, x); merge(sub[0], c1, sub[0], c2, x); return; }
           const off = Math.floor((sub.length - ln.length)/2);
@@ -1351,7 +1352,7 @@ $('#gDel').onclick = async () => { const g = grp(); if (g.type !== 'item') retur
   if (!await ask('Hapus item ini?', `"${g.name}" beserta ${g.items.length} STA dan ${phs.length} foto akan dihapus.`, 'Hapus')) return;
   for (const f of phs) await dropPhoto(f); P.groups = P.groups.filter(x => x !== g); if (P.printG === g.id) P.printG = 'all'; setGroup('umum'); };
 $('#exAdd').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; const g = grp(); let bad = 0;
-  const seg = g.list.at(-1)?.seg ?? P.groups[0].items.at(-1)?.seg ?? 'SEGMEN I';
+  const seg = g.list.at(-1)?.seg ?? P.groups[0].items.at(-1)?.seg ?? '';
   for (let i = 0; i < fs.length; i++) { busy(`Memproses foto ${i + 1} dari ${fs.length}…`); try { g.list.push({id:uid(), sta:null, seg, cap:'', ph:await storePhoto(fs[i])}); } catch (err) { bad++; } }
   saveP(); busy(); renderFoto(); if (bad) toast(bad + ' foto tidak bisa dibaca'); };
 $('#exGrid').addEventListener('input', e => { const k = e.target.dataset.x; if (k === 'seg' || k === 'cap') { grp().list[+e.target.closest('.ex').dataset.i][k] = e.target.value; saveP(); } });
@@ -1936,7 +1937,7 @@ async function commitPlan(plan, s, d){
     try { const {f, v} = plan[i], st = plan[i].st || s;
       if (plan[i].loose) { (P.loose[st] ??= []).push({id:uid(), ph:await storePhoto(f)}); ok++; continue; }
       let it = P.items.find(x => Math.abs(x.sta - v) < .01);
-      if (!it) { it = {id:uid(), sta:v, seg:P.items.at(-1)?.seg || $('#gSeg').value || 'SEGMEN I', ph:{}}; P.items.push(it); }
+      if (!it) { it = {id:uid(), sta:v, seg:P.items.at(-1)?.seg || $('#gSeg').value || '', ph:{}}; P.items.push(it); }
       const old = it.ph[st]; it.ph[st] = await storePhoto(f); await dropPhoto(old); ok++; }
     catch (err) { fail++; const f = plan[i].f; bad.push(`${f.name} (${f.type || 'format tidak dikenal'})`); } }
   if (d) P.lastInt = d;
@@ -2784,7 +2785,7 @@ function moveMany(){ const g = groupOf($('#pmG').value), stSel = $('#pmS')?.valu
     if (g.type === 'extra') { if (src.g === g) { skip++; continue; } dst = {g, type:'extra'}; }
     else if (sta == null) { if (src.type === 'loose' && src.g === g && src.s === s) { skip++; continue; } dst = {g, type:'loose', s}; }
     else { let it = (g.items ??= []).find(x => Math.abs(x.sta - sta) < .01);
-      if (!it) { it = {id:uid(), sta, seg:src.it?.seg || src.x?.seg || g.items.at(-1)?.seg || 'SEGMEN I', ph:{}}; g.items.push(it); g.items.sort((a, b) => a.sta - b.sta); }
+      if (!it) { it = {id:uid(), sta, seg:src.it?.seg || src.x?.seg || g.items.at(-1)?.seg || '', ph:{}}; g.items.push(it); g.items.sort((a, b) => a.sta - b.sta); }
       if (it.ph[s]) { skip++; continue; } dst = {g, type:'item', it, s}; }
     moveOne(src, dst); n++; }
   $('#pm').hidden = true; afterMove(`${n} foto dipindahkan` + (skip ? `, ${skip} tetap di tempat (tujuan sudah berisi)` : '')); }
