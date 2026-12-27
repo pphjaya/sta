@@ -118,8 +118,8 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
 #list .item:not(.edit) .ihead{display:none}
 #list .slots{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media(min-width:700px){#list .slots{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 #list .slot{aspect-ratio:1;cursor:pointer}#list .slot>img{cursor:pointer}#list .slot.empty{flex-direction:column;font-size:12px;padding:2px}#list .slot.empty>span:first-of-type{display:none}#list .slot.empty .ic{width:22px;height:22px}#list .slot.empty .tag{position:static;background:none;color:inherit;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#list .sw>.acts{display:none}#list .sw.open>.acts{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--pan);padding:52px 12px 18px;gap:8px;justify-content:center;flex-wrap:wrap;border-radius:16px 16px 0 0;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);margin:0 auto;max-width:520px}
-#list .sw.open>.acts::before{content:attr(data-t);position:absolute;top:16px;left:16px;font-weight:700}#list .sw.open>.acts>*{flex:1 1 72px;min-height:56px;font-size:13px}#list .sw.open>.acts>.shx{position:absolute;top:8px;right:10px;flex:none;min-height:36px;width:44px}
+:is(#list,#exGrid) .sw>.acts{display:none}:is(#list,#exGrid) .sw.open>.acts{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--pan);padding:52px 12px 18px;gap:8px;justify-content:center;flex-wrap:wrap;border-radius:16px 16px 0 0;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);margin:0 auto;max-width:520px}
+:is(#list,#exGrid) .sw.open>.acts::before{content:attr(data-t);position:absolute;top:16px;left:16px;font-weight:700}:is(#list,#exGrid) .sw.open>.acts>*{flex:1 1 72px;min-height:56px;font-size:13px}:is(#list,#exGrid) .sw.open>.acts>.shx{position:absolute;top:8px;right:10px;flex:none;min-height:36px;width:44px}
 #t-foto>.grp,#stdFoto>.grp{margin:0 0 8px}#t-foto>.grp>summary,#stdFoto>.grp>summary{font-size:16px;padding-top:9px;padding-bottom:9px}#list .slot.empty .tag{font-size:11px}#list .slot.empty{padding:0}
 #fbar{position:sticky;bottom:10px;z-index:14;display:flex;gap:6px;margin:12px 0 0 104px}#fbar .btn{box-shadow:0 2px 10px rgba(0,0,0,.25)}#fNext{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px;padding-right:8px}#fbar .btn{font-size:15px}@media(min-width:601px){#fbar{margin-left:220px}}#list .slot .tag{max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fNext[hidden]{display:none}
 .slot{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--soft)}
@@ -163,7 +163,7 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
     <h2>Foto tambahan</h2>
     <p class="note">Foto bebas tanpa tahap 0/50/100. Kolom STA sama seperti foto lain; STA boleh dikosongkan. Keterangan diisi sesuka Anda.</p>
     <div class="btns"><span class="btn dark file">+ Tambah foto<input type="file" id="exAdd" accept="image/*" multiple></span></div>
-    <div class="lgrid" id="exGrid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
+    <div class="lgrid" id="exGrid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"></div>
   </div>
   <div id="stdFoto">
   <details class="grp" id="gKel"><summary><span id="gKelT">Kelola item, tahap &amp; hapus</span></summary><div>
@@ -288,6 +288,8 @@ body.sheeton{padding-bottom:48vh}body.sheeton #undoBar{bottom:calc(46vh + 8px)!i
 #gAdd,#addOne{flex:1 1 40%;min-width:max-content;padding-left:8px;padding-right:8px;white-space:nowrap}
 body:has(#gAddBox[open]) #fbar{display:none}body:has(#gAddBox[open]) #undoBar .btn{width:36px;height:36px;min-height:36px;padding:0;font-size:18px;opacity:.6}body:has(#gAddBox[open]) #undoBar .lb{display:none}
 .brand{display:flex;align-items:center;gap:10px}.brand img{width:56px;height:56px;object-fit:contain;flex:none}.brand b{color:#f2b705}
+#exGrid .slot{aspect-ratio:1;cursor:pointer}#exGrid .slot>img{cursor:pointer}#exGrid .exsum{display:block;width:100%;margin-top:4px;padding:6px;min-height:36px;border:1px solid var(--ln);border-radius:8px;background:var(--pan);color:var(--ink);font-size:13px;text-align:left;cursor:pointer;overflow-wrap:anywhere}#exGrid .exin{display:none}#exGrid .ex.edit .exin{display:block}#exGrid .exin .in{width:100%;margin-top:4px}
+#edSheet .phacts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}#edSheet .phacts>*{flex-direction:column;justify-content:center;gap:3px;min-width:0;min-height:54px;padding:4px 2px;font-size:12px;white-space:nowrap}
 .stagebar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
 .chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ln);background:var(--soft);font:700 18px "Barlow Condensed",sans-serif;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--asp);color:var(--acc);border-color:var(--asp)}
@@ -1357,9 +1359,15 @@ function renderGroups(){ const g = grp(), ex = g.type === 'extra', it = g.type =
   $('#gBar2').innerHTML = P.groups.filter(x => x.type !== 'extra').map(x => `<button class="chip" data-g="${x.id}" aria-pressed="${x === g}">${esc(x.name)}</button>`).join('');
   $('#gNote').textContent = it ? `Nama item bisa ditulis di kop dengan {item}.` : ex ? 'Foto bebas di luar item.' : `${g.name}: dokumentasi keseluruhan per STA, tanpa nama item di kop. Bisa diganti nama, tidak bisa dihapus atau digeser.`;
   $('#exCard').classList.toggle('hide', !ex); $('#stdFoto').classList.toggle('hide', ex);
-  if (ex) $('#exGrid').innerHTML = g.list.map((x, i) => `<div class="ex" data-i="${i}"><div class="lc"><img src="${esc(urls[x.ph.k] || '')}" alt="Foto tambahan ${i + 1}" loading="lazy"><span class="tag">${i + 1}</span>
-    <div class="acts"><button data-xm="-1" aria-label="Geser ke kiri">◀</button><button data-xm="1" aria-label="Geser ke kanan">▶</button><button data-xr>Putar</button><button data-xx aria-label="Hapus">✕</button></div></div>
-    <input class="in" data-x="sta" value="${x.sta != null ? esc(fmtSta(x.sta, '+')) : ''}" placeholder="STA (boleh kosong)" inputmode="decimal" style="margin-top:4px"><input class="in" data-x="seg" value="${esc(x.seg || '')}" placeholder="Segmen" style="margin-top:4px"><input class="in" data-x="cap" value="${esc(x.cap || '')}" placeholder="Keterangan foto" style="margin-top:4px"></div>`).join('') || '<p class="note" style="grid-column:1/-1">Belum ada foto tambahan.</p>'; }
+  if (ex) $('#exGrid').innerHTML = g.list.map((x, i) => { const t = `Foto tambahan ${i + 1}`, ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+    return `<div class="ex${exEdit.has(x.id) ? ' edit' : ''}" data-i="${i}" data-id="${x.id}"><div class="sw"><div class="slot"><img src="${esc(urls[x.ph.k] || '')}" alt="${t}" loading="lazy"><span class="tag">${i + 1}</span></div>
+    <div class="acts" data-t="${t}"><button data-xv>${ic('img')}Lihat</button><button class="camb" data-xc>${ic('cam')}<span>Ambil</span></button><span>${ic('img')}Ganti<input type="file" accept="image/*" data-xf></span><button data-xr>${ic('rot')}Putar</button><button data-xx>${ic('del')}Hapus</button><button data-xm="-1"${i ? '' : ' disabled'}>◀ Geser</button><button data-xm="1"${i < g.list.length - 1 ? '' : ' disabled'}>Geser ▶</button><button class="shx" data-shx aria-label="Tutup">✕</button></div></div>
+    <button class="exsum" data-xe>${esc(exSum(x))}</button>
+    <div class="exin"><input class="in" data-x="sta" value="${x.sta != null ? esc(fmtSta(x.sta, '+')) : ''}" placeholder="STA (boleh kosong)" inputmode="decimal"><input class="in" data-x="seg" value="${esc(x.seg || '')}" placeholder="Segmen (opsional)"><input class="in" data-x="cap" value="${esc(x.cap || '')}" placeholder="Keterangan foto"></div></div>`; }).join('') || '<p class="note" style="grid-column:1/-1">Belum ada foto tambahan.</p>'; }
+const exEdit = new Set();
+const exSum = x => ([x.sta != null ? 'STA ' + fmtSta(x.sta, '+') : '', x.seg, x.cap].filter(Boolean).join(' · ') || 'Isi STA & keterangan') + ' ✎';
+const exOf = el => grp().list[+el.closest('.ex').dataset.i];
+const exSync = el => { el.closest('.ex').querySelector('.exsum').textContent = exSum(exOf(el)); };
 function setGroup(id){ P.active = id; sel.clear(); selOn = false; saveP(); renderFoto(); }
 $('#gBar').onclick = $('#gBar2').onclick = e => { const b = e.target.closest('[data-g]'); if (b) setGroup(b.dataset.g); };
 $('#gNew').onclick = async () => { const n = await ask('Item pekerjaan baru', 'Contoh: Bronjong dengan kawat galvanis, Galian tanah, Drainase.', 'Buat', ''); if (!n) return;
@@ -1373,10 +1381,16 @@ $('#exAdd').onchange = async e => { const fs = [...e.target.files]; e.target.val
   const seg = g.list.at(-1)?.seg ?? P.groups[0].items.at(-1)?.seg ?? '';
   for (let i = 0; i < fs.length; i++) { busy(`Memproses foto ${i + 1} dari ${fs.length}…`); try { g.list.push({id:uid(), sta:null, seg, cap:'', ph:await storePhoto(fs[i])}); } catch (err) { bad++; } }
   saveP(); busy(); renderFoto(); if (bad) toast(bad + ' foto tidak bisa dibaca'); };
-$('#exGrid').addEventListener('input', e => { const k = e.target.dataset.x; if (k === 'seg' || k === 'cap') { grp().list[+e.target.closest('.ex').dataset.i][k] = e.target.value; saveP(); } });
+$('#exGrid').addEventListener('input', e => { const k = e.target.dataset.x; if (k === 'seg' || k === 'cap') { grp().list[+e.target.closest('.ex').dataset.i][k] = e.target.value; saveP(); exSync(e.target); } });
 $('#exGrid').addEventListener('change', e => { if (e.target.dataset.x !== 'sta') return; const x = grp().list[+e.target.closest('.ex').dataset.i], t = e.target.value.trim(), v = t ? parseSta(t) : null;
-  if (t && v == null) toast('Format STA tidak dikenali. Contoh: 0+300'); else { x.sta = v; saveP(); } e.target.value = x.sta != null ? fmtSta(x.sta, '+') : ''; });
+  if (t && v == null) toast('Format STA tidak dikenali. Contoh: 0+300'); else { x.sta = v; saveP(); } e.target.value = x.sta != null ? fmtSta(x.sta, '+') : ''; exSync(e.target); });
+$('#exGrid').addEventListener('change', async e => { const el = e.target; if (!el.matches('[data-xf]')) return; const file = el.files[0], x = exOf(el); el.value = ''; shClose(); if (!file) return; busy('Memproses foto…');
+  try { const n = await storePhoto(file), old = x.ph; x.ph = n; await dropPhoto(old); saveP(); busy(); renderFoto(); } catch (err) { busy(); toast('Foto tidak bisa dibaca. Coba format JPG atau PNG.'); } });
 $('#exGrid').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const a = grp().list, i = +b.closest('.ex').dataset.i;
+  if (b.hasAttribute('data-shx')) return;
+  if (b.hasAttribute('data-xe')) { const id = a[i].id; exEdit.has(id) ? exEdit.delete(id) : exEdit.add(id); return b.closest('.ex').classList.toggle('edit'); }
+  if (b.hasAttribute('data-xv')) return vwOpen({title:`Foto tambahan ${i + 1}`, ph:{x:a[i].ph}}, 'x');
+  if (b.hasAttribute('data-xc')) return camOpenEx(a[i], grp().id);
   if (b.dataset.xm) { const j = i + +b.dataset.xm; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; }
   else if (b.hasAttribute('data-xr')) { const f = a[i].ph; busy('Memutar foto…');
     try { const r = await toJpeg(await decode(await idb('ph','get',f.k)), 4000, .9, 1); await dropPhoto(f); delete f.gk; f.k = uid(); await idb('ph','put',f.k,r.b); urls[f.k] = URL.createObjectURL(r.b); f.w = r.w; f.h = r.h; } catch (err) { toast('Gagal memutar foto'); } busy(); }
@@ -1542,7 +1556,10 @@ $('#staFind').oninput = applyFlt;
 $('.sum').addEventListener('click', e => { const b = e.target.closest('[data-flt]'); if (b) { fltMiss = b.dataset.flt === 'miss'; applyFlt(); } });
 $('#fNext').onclick = () => { const n = nextShot(); if (n) camOpen(n.it, n.s); };
 $('#fAdd').onclick = () => { $('#gAddBox').open = true; $('#gAddBox').scrollIntoView({behavior:'smooth', block:'start'}); };
-const shClose = () => $$('#list .sw.open').forEach(x => x.classList.remove('open'));
+const shClose = () => $$('#list .sw.open, #exGrid .sw.open').forEach(x => x.classList.remove('open'));
+$('#exGrid').addEventListener('click', e => { const box = e.target.closest('.slot'); if (box) { e.stopPropagation(); shClose(); return box.parentElement.classList.add('open'); }
+  const sw = e.target.closest('.sw.open'); if (!sw) return; if (e.target.closest('[data-shx]') || e.target.classList.contains('acts')) return shClose();
+  if (!e.target.closest('input')) setTimeout(shClose, 0); }, true);
 /* ketuk kotak foto: buka panel aksi (fase tangkap, sebelum pemilih file atau zoom) */
 $('#list').addEventListener('click', e => {
   const ed = e.target.closest('[data-ed]'); if (ed) { const el = ed.closest('.item'), id = el.dataset.id; itEdit.has(id) ? itEdit.delete(id) : itEdit.add(id); el.classList.toggle('edit'); return; }
@@ -1636,6 +1653,12 @@ function camOpen(it, s, gid){
   const nx = camNextItem(); $('#camNext').dataset.has = nx ? '1' : ''; $('#camNext span').textContent = nx ? 'Lanjut ' + fmtSta(nx.sta, '+') : '';
   if (camNo || !navigator.mediaDevices?.getUserMedia) { if (navigator.userActivation && !navigator.userActivation.isActive) return camShow('msg', 'Ketuk "Kamera HP" untuk memotret.'); return camNative(); }
   camLive(); }
+function camOpenEx(x, gid){
+  cam = {pid:P.id, gid, ex:x.id, s:'x', ref:'', sta:x.sta != null ? 'STA ' + fmtSta(x.sta, '+') : '', cond:x.cap || ''};
+  capLoad().then(() => { geoStart(); capUi(); if (cam?.mode === 'rev') camStamp(); });
+  $('#camGhost').removeAttribute('src'); $('#camT').textContent = 'Foto tambahan' + (cam.sta ? ' · ' + cam.sta : ''); $('#camNext').dataset.has = '';
+  if (camNo || !navigator.mediaDevices?.getUserMedia) { if (navigator.userActivation && !navigator.userActivation.isActive) return camShow('msg', 'Ketuk "Kamera HP" untuk memotret.'); return camNative(); }
+  camLive(); }
 async function camLive(){ const me = cam; camShow('live', 'Membuka kamera…');
   try { const st = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:4096}, height:{ideal:3072}}});
     if (cam !== me) return st.getTracks().forEach(t => t.stop());
@@ -1657,12 +1680,12 @@ $$('[data-cam-nat]').forEach(b => b.onclick = camNative);
 $('#camRetry').onclick = () => cam.native ? camNative() : camLive();
 $('#camOp').oninput = e => $('#camGhost').style.opacity = e.target.value / 100;
 async function camSave(next){ const me = cam; if (!me?.blob || me.saving) return; me.saving = true;
-  const it = P.id === me.pid && P.groups.find(g => g.id === me.gid)?.items.find(x => x.id === me.id);
+  const tg = P.id === me.pid && P.groups.find(g => g.id === me.gid), it = tg && (me.ex ? tg.list?.find(x => x.id === me.ex) : tg.items.find(x => x.id === me.id));
   if (!it) { camClose(); return toast('STA tujuan sudah tidak ada.'); }
   const nx = next ? camNextItem() : null;
   busy('Menyimpan foto…');
   try { await capLoaded; await me.capP; const ph = await storePhoto(me.stamped || me.blob), gk = uid(); await idb('ph','put',gk,me.blob); ph.gk = gk; ph.at = Date.now();
-    const old = it.ph[me.s]; it.ph[me.s] = ph; await dropPhoto(old); saveP(); camClose(); busy(); renderFoto(); if (sheetAt) redrawPrev(); toast('Foto masuk ke slot');
+    const old = me.ex ? it.ph : it.ph[me.s]; if (me.ex) it.ph = ph; else it.ph[me.s] = ph; await dropPhoto(old); saveP(); camClose(); busy(); renderFoto(); if (sheetAt) redrawPrev(); toast('Foto masuk ke slot');
     if (nx) { camOpen(nx, me.s, me.gid); } }
   catch (e) { me.saving = false; busy(); toast('Foto tidak bisa disimpan.'); } }
 $('#camUse').onclick = () => camSave(false);
@@ -1673,8 +1696,10 @@ const GAL_MAX = 20; let galSet = [];
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function galList(){ const out = [];
   for (const g of P?.groups || []) for (const it of g.items || []) for (const [s, ph] of Object.entries(it.ph)) if (ph?.gk) out.push({g, it, s, ph});
+  for (const g of P?.groups || []) for (const it of g.list || []) if (it.ph?.gk) out.push({g, it, s:'x', ph:it.ph});
   return out.sort((a, b) => a.ph.at - b.ph.at); }
 function galName(x){ const c = t => String(t || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (x.s === 'x') return [c(P.name), 'Foto tambahan', x.it.sta != null ? 'STA ' + fmtSta(x.it.sta, '+') : '', c(x.it.cap)].filter(Boolean).join(' - ') + '.jpg';
   const st = stNum(x.s) != null ? stNum(x.s) + '%' : c(stName(x.s));
   return [c(P.name), x.g.type === 'item' ? c(x.g.name) : '', 'KONDISI ' + st, 'STA ' + fmtSta(x.it.sta, '+')].filter(Boolean).join(' - ') + '.jpg'; }
 function renderGal(){ const n = galList().length; $('#galBar').hidden = !n; $('#galMsg').textContent = n + ' foto dari kamera belum disimpan ke galeri.'; }
@@ -1703,7 +1728,7 @@ $('#galZip').onclick = async () => { const list = []; for (const x of galSet) li
 const vw = {z:1, x:0, y:0, it:null, pts:new Map(), tap:0};
 function vwApply(){ const a = $('#vwArea'), mx = a.clientWidth*(vw.z - 1)/2, my = a.clientHeight*(vw.z - 1)/2; vw.x = Math.max(-mx, Math.min(mx, vw.x)); vw.y = Math.max(-my, Math.min(my, vw.y));
   $('#vwImg').style.transform = `translate(${vw.x}px,${vw.y}px) scale(${vw.z})`; }
-async function vwShow(s){ const f = vw.it.ph[s]; $('#vwImg').src = await ensureUrl(f.k); $('#vwT').textContent = `STA ${fmtSta(vw.it.sta, '+')} · ${stName(s)}`;
+async function vwShow(s){ const f = vw.it.ph[s]; $('#vwImg').src = await ensureUrl(f.k); $('#vwT').textContent = vw.it.title || `STA ${fmtSta(vw.it.sta, '+')} · ${stName(s)}`;
   $$('#vwStages button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === s)); vwApply(); }
 function vwOpen(it, s){ Object.assign(vw, {z:1, x:0, y:0, it}); const l = STAGES.filter(x => it.ph[x]);
   $('#vwStages').innerHTML = l.length > 1 ? l.map(x => `<button data-v="${x}">${esc(stName(x))}</button>`).join('') : ''; $('#vw').hidden = false; vwShow(s); }
@@ -2320,7 +2345,7 @@ function drawSize(){ undock(); const g = groupOf(sheetAt.gid), cur = curPhoto();
   <div class="fields">${num('w', 'Lebar', ph.w, max.maxW)}${num('h', 'Tinggi', ph.h, max.maxH)}</div>
   <p class="note">${sc === 'all' ? 'Susunan halaman dihitung ulang.' : 'Kotak tetap di tempatnya; bisa membesar selama ada jarak. Di Word dan Excel kotak khusus hanya bisa mengecil.'} Tarik tombol ⤡ di pojok foto, atau pakai ▼▲.</p>
   <div class="btns"><button class="btn sm" data-sizereset>Kembalikan otomatis</button></div>`;
-  const sta = staOf(ph), acts = (sta ? `<button class="btn sm pri" data-sh="camfoto"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg>Ambil foto</button>` : '') + (ph.f || sta ? `<label class="btn sm phf"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg>${ph.f ? 'Ganti foto' : 'Pilih foto'}<input type="file" accept="image/*" data-shfile></label>` : '') + (ph.f ? `<button class="btn sm" data-sh="movefoto"><svg class="ic" aria-hidden="true"><use href="#i-move"/></svg>Pindahkan</button>` : '');
+  const sta = staOf(ph), acts = (sta ? `<button class="btn sm pri" data-sh="camfoto"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg>Ambil foto</button>` : '') + (ph.f || sta ? `<label class="btn sm phf"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg>${ph.f ? 'Ganti foto' : 'Pilih foto'}<input type="file" accept="image/*" data-shfile></label>` : '') + (ph.f ? `<button class="btn sm" data-sh="movefoto"><svg class="ic" aria-hidden="true"><use href="#i-move"/></svg>Pindahkan</button><button class="btn sm bad" data-sh="delfoto"><svg class="ic" aria-hidden="true"><use href="#i-del"/></svg>Hapus</button>` : '');
   if (acts) e.querySelector('.shhead').insertAdjacentHTML('afterend', `<div class="btns phacts">${acts}</div>`); }
 /* STA milik kotak foto di pratinjau */
 function staOf(ph){ if (!ph?.it || ph.it.loose) return null; for (const g of P.groups) { const it = (g.items || []).find(x => x.id === ph.it.id); if (it) return {g, it}; } return null; }
@@ -2379,6 +2404,8 @@ document.addEventListener('click', e => {
   if (a === 'close') { closeSheet(); return redrawPrev(); }
   if (a === 'tab2') { const gid = sheetAt.gid; P.active = gid; saveP(); if (tab !== 'cetak') renderFoto(); openFullFmt(); $('#ed').scrollIntoView(); return; }
   if (a === 'camfoto') { const ph = curPhoto()?.ph, x = staOf(ph); return x && camOpen(x.it, ph.stg, x.g.id); }
+  if (a === 'delfoto') { const f = curPhoto()?.ph.f, q = f && findPh(f.k); if (!q) return;
+    return ask('Hapus foto?', `Foto ${q.label} akan dihapus.` + (q.type === 'item' ? ' STA-nya tetap ada.' : ''), 'Hapus').then(async ok => { if (!ok) return; const n = findPh(f.k); if (!n) return; cut(n); await dropPhoto(n.ph); closeSheet(); saveP(); renderFoto(); redrawPrev(); toast('Foto dihapus. Bisa dikembalikan dengan Undo.'); }); }
   if (a === 'movefoto') { const f = curPhoto()?.ph.f; return f && openMove(f.k); }
   if (a === 'del') { const k = sheetAt.key; if (k[0] === 'T') c.texts.splice(i, 1); else if (k[0] === 'B') c.box.splice(i, 1); else if (k[0] === 'X') c.extraRows.splice(parseInt(k.slice(1)), 1); else (k[0] === 'L' ? c.left : c.right).splice(i, 1);
     closeSheet(); saveP(); redrawPrev(); if (isFmt()) fillForm(); return toast('Dihapus. Bisa dikembalikan dengan Undo.'); }
