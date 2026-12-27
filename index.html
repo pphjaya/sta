@@ -43,7 +43,7 @@ input,select,button{font:inherit;color:inherit}
 #capPrev{display:block;max-width:100%;max-height:34vh;margin:0 auto 4px;border-radius:8px;background:#333}
 .capsec{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 0;border-top:1px solid #333}.capsec h4{width:100%;margin:0;font-size:13px;color:#aaa;font-weight:600}
 #capBox label{display:flex;align-items:center;gap:6px}#capBox select,#capBox input[type=text],#capBox textarea{background:#222;color:#fff;border:1px solid #555;border-radius:6px;padding:7px;font:inherit}#capTx{width:100%;box-sizing:border-box;resize:vertical}#capPre,#capPreName{flex:1;min-width:150px}#capGps,#capHdg{width:100%;color:#aaa;font-size:12px}#capGps:empty,#capHdg:empty{display:none}
-#capList{width:100%}.caprow{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid #262626}.capjoin{color:#f4b400;font-size:12px}.capmv{margin-left:auto;display:flex;gap:6px}.capmv button{width:40px;height:34px;border-radius:6px;border:1px solid #555;background:#222;color:#fff;font:inherit}.capmv button:disabled{opacity:.3}
+#capList{width:100%}.caprow{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid #262626}.capgrip{touch-action:none;user-select:none;cursor:grab;font-size:22px;color:#999;width:34px;height:44px;display:flex;align-items:center;justify-content:center;flex:none}.caprow.drag{background:#333;border-radius:8px}.capjoin{color:#f4b400;font-size:12px}.capmv{margin-left:auto;display:flex;gap:6px}.capmv button{width:40px;height:34px;border-radius:6px;border:1px solid #555;background:#222;color:#fff;font:inherit}.capmv button:disabled{opacity:.3}
 #camView{overflow:hidden}#camFrame{position:absolute;box-shadow:0 0 0 2000px rgba(0,0,0,.62);outline:1px solid #fff8;pointer-events:none}#camHdg{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#0008;border-radius:12px;padding:3px 10px;font-size:13px;pointer-events:none}
 #camTools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 6px 6px}#camBox #camTools .tg{white-space:nowrap;padding:7px 9px}#camBox .tg{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1px solid #555;background:none;color:#ddd;font:inherit;font-size:13px}
 #camBox .tg[aria-pressed=true]{background:#f4b400;border-color:#f4b400;color:#111}#camBox [hidden]{display:none!important}
@@ -1640,7 +1640,7 @@ function capOrd(){ const all = Object.keys(CAP_NAME), ord = [...new Set([...(cap
   return rows; }
 function capListDraw(){ const rows = capOrd(), seen = new Set();
   $('#capList').innerHTML = rows.map((r, i) => { const pr = CAP_PAIR.find(x => r.includes(x[0]) || r.includes(x[1])), join = pr && !seen.has(pr[2]) && seen.add(pr[2]);
-    return `<div class="caprow">${r.map(k => `<label><input type="checkbox" data-cap="${k === 'text' ? 'showText' : k}">${CAP_NAME[k]}</label>`).join('')}${join ? `<label class="capjoin"><input type="checkbox" data-cap="${pr[2]}">Gabung</label>` : ''}<span class="capmv"><button type="button" data-mv="${i}" data-d="-1" aria-label="Naikkan"${i ? '' : ' disabled'}>\u25b2</button><button type="button" data-mv="${i}" data-d="1" aria-label="Turunkan"${i < rows.length - 1 ? '' : ' disabled'}>\u25bc</button></span></div>`; }).join(''); }
+    return `<div class="caprow" data-k="${r.join()}"><span class="capgrip" aria-hidden="true">\u2261</span>${r.map(k => `<label><input type="checkbox" data-cap="${k === 'text' ? 'showText' : k}">${CAP_NAME[k]}</label>`).join('')}${join ? `<label class="capjoin"><input type="checkbox" data-cap="${pr[2]}">Gabung</label>` : ''}<span class="capmv"><button type="button" data-mv="${i}" data-d="-1" aria-label="Naikkan"${i ? '' : ' disabled'}>\u25b2</button><button type="button" data-mv="${i}" data-d="1" aria-label="Turunkan"${i < rows.length - 1 ? '' : ' disabled'}>\u25bc</button></span></div>`; }).join(''); }
 const capSaveSet = () => idb('kv','put','cap',{...capSet}).catch(() => {});
 function capUi(){ $$('[data-cap]').forEach(e => e.type === 'checkbox' ? e.checked = !!capSet[e.dataset.cap] : e !== document.activeElement && (e.value = capSet[e.dataset.cap]));
   $('#tgCap').setAttribute('aria-pressed', !!capSet.on);
@@ -1722,6 +1722,18 @@ async function capGrab(){ const me = cam, v = $('#camV'), c = document.createEle
 function capPreview(){ const me = cam, c = $('#capPrev'); if (!me || !capBase) return; c.width = capBase.width; c.height = capBase.height; const x = c.getContext('2d'); x.drawImage(capBase, 0, 0);
   if (capSet.on) capPaint(x, c.width, c.height, capItems({...me, at:me.blob ? me.at : Date.now(), hdg:me.blob ? me.hdg : hdgFresh()})); }
 function capRefresh(){ if (cam?.mode === 'rev') camStamp(); if (!$('#capBox').hidden) capPreview(); }
+/* seret pegangan untuk memindahkan baris; baris lain yang digeser, yang diseret tetap di DOM */
+let capDrag = null;
+function capDragMove(){ const d = capDrag; if (!d) return; let n;
+  while ((n = d.row.previousElementSibling) && d.y < n.getBoundingClientRect().top + n.offsetHeight/2) d.row.after(n);
+  while ((n = d.row.nextElementSibling) && d.y > n.getBoundingClientRect().top + n.offsetHeight/2) d.row.before(n); }
+function capDragEnd(save){ const d = capDrag; if (!d) return; capDrag = null; clearInterval(d.t); d.row.classList.remove('drag');
+  if (save) capSet.order = [...$('#capList').children].flatMap(x => x.dataset.k.split(',')); capChanged(); }
+$('#capList').addEventListener('pointerdown', e => { const h = e.target.closest('.capgrip'); if (!h || !e.isPrimary || capDrag) return; e.preventDefault(); const row = h.parentElement; row.classList.add('drag');
+  capDrag = {row, id:e.pointerId, y:e.clientY, t:setInterval(() => { const box = $('#capBox'), r = box.getBoundingClientRect(), v = capDrag.y < r.top + 80 ? -9 : capDrag.y > r.bottom - 60 ? 9 : 0; if (v) { box.scrollTop += v; capDragMove(); } }, 30)}; });
+document.addEventListener('pointermove', e => { if (capDrag && e.pointerId === capDrag.id) { capDrag.y = e.clientY; capDragMove(); } });
+document.addEventListener('pointerup', e => { if (capDrag && e.pointerId === capDrag.id) capDragEnd(true); });
+document.addEventListener('pointercancel', e => { if (capDrag && e.pointerId === capDrag.id) capDragEnd(false); });
 function capChanged(){ capSaveSet(); geoStart(); capListDraw(); capUi(); capRefresh(); }
 $('#capList').addEventListener('click', e => { const b = e.target.closest('[data-mv]'); if (!b) return; const r = capOrd(), i = +b.dataset.mv, j = i + +b.dataset.d; if (!r[i] || !r[j]) return; [r[i], r[j]] = [r[j], r[i]]; capSet.order = r.flat(); capChanged(); });
 $('#tgCap').onclick = async () => { await capLoad(); $('#capBox').hidden = false; capPreList(); capListDraw(); capUi(); capGrab(); };
