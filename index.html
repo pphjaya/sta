@@ -110,6 +110,17 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
 .ihead .sta{font:700 22px "Barlow Condensed",sans-serif}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 @media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sum .sumh{display:flex;justify-content:space-between;gap:8px}#pgMiss{color:#b45309;font-weight:600}.pbar{height:6px;border-radius:3px;background:var(--soft);margin:6px 0 10px;overflow:hidden}.pbar i{display:block;height:100%;background:#2e7d32}
+.sumf{display:flex;gap:6px;align-items:center}.sumf .in{flex:1;min-width:0;height:38px}
+.sub{border-top:1px solid var(--ln);margin-top:12px;padding-top:10px}
+#list .item{padding:10px 12px}.itop{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:2px 0 8px;font:inherit;color:inherit;text-align:left;cursor:pointer}.itop b{font-size:18px;white-space:nowrap}.itop .note{margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.itop em{font-style:normal;font-weight:600;font-size:13px}.itop em.ok{color:#2e7d32}
+#list .item:not(.edit) .ihead{display:none}
+#list .slots{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media(min-width:700px){#list .slots{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+#list .slot{aspect-ratio:1;cursor:pointer}#list .slot>img{cursor:pointer}#list .slot.empty{flex-direction:column;font-size:12px;padding:2px}#list .slot.empty>span:first-of-type{display:none}#list .slot.empty .ic{width:22px;height:22px}#list .slot.empty .tag{position:static;background:none;color:inherit;font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list .sw>.acts{display:none}#list .sw.open>.acts{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--pan);padding:52px 12px 18px;gap:8px;justify-content:center;flex-wrap:wrap;border-radius:16px 16px 0 0;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);margin:0 auto;max-width:520px}
+#list .sw.open>.acts::before{content:attr(data-t);position:absolute;top:16px;left:16px;font-weight:700}#list .sw.open>.acts>*{flex:1 1 72px;min-height:56px;font-size:13px}#list .sw.open>.acts>.shx{position:absolute;top:8px;right:10px;flex:none;min-height:36px;width:44px}
+#t-foto>.grp,#stdFoto>.grp{margin:0 0 8px}#t-foto>.grp>summary,#stdFoto>.grp>summary{font-size:16px;padding-top:9px;padding-bottom:9px}#list .slot.empty .tag{font-size:11px}#list .slot.empty{padding:0}
+#fbar{position:sticky;bottom:10px;z-index:14;display:flex;gap:6px;margin:12px 0 0 104px}#fbar .btn{box-shadow:0 2px 10px rgba(0,0,0,.25)}#fNext{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px;padding-right:8px}#fbar .btn{font-size:15px}@media(min-width:601px){#fbar{margin-left:220px}}#list .slot .tag{max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fNext[hidden]{display:none}
 .slot{position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:var(--soft)}
 .slot.empty{border:2px dashed var(--ln);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mut);font-weight:600;text-align:center;padding:6px}
 .slot.empty:hover,.slot.empty:focus-within{border-color:var(--acc);color:var(--ink)}
@@ -134,13 +145,12 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
 @media(max-width:600px){.ihead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ihead .del{grid-column:1/-1}.ihead .f:nth-child(3){grid-column:1/-1}.slots{gap:6px}.acts{flex-wrap:wrap;padding:4px}.acts>*{min-height:30px;font-size:12px;flex-basis:40%}}
 </style>
 <section class="tab" id="t-foto">
-  <div class="card">
-    <h3>Item pekerjaan</h3>
-    <div class="stagebar" id="gBar" style="margin:0 0 8px"></div>
-    <div class="btns"><button class="btn sm pri" id="gNew">+ Item</button><button class="btn sm" id="gRen">Ganti nama</button><button class="btn sm" id="gUp" aria-label="Geser ke kiri">◀</button><button class="btn sm" id="gDown" aria-label="Geser ke kanan">▶</button><button class="btn sm bad" id="gDel">Hapus item</button></div>
-    <p class="note" id="gNote" style="margin-bottom:0"></p>
+  <div class="card sum">
+    <div class="stagebar" id="gBar" style="margin:0 0 10px"></div>
+    <div id="sumStd"><div class="sumh"><b id="pgTxt"></b><span id="pgMiss"></span></div><div class="pbar"><i id="pgBar"></i></div>
+    <div class="sumf"><button class="chip" data-flt="all">Semua</button><button class="chip" data-flt="miss">Kurang</button><input class="in" id="staFind" placeholder="Cari STA" aria-label="Cari STA" inputmode="decimal"></div></div>
   </div>
-  <details class="grp" id="gPrev" open><summary>Pratinjau &amp; cetak bagian ini</summary><div>
+  <details class="grp" id="gPrev"><summary>Pratinjau &amp; cetak bagian ini</summary><div>
     <div class="stagebar" id="gPre"></div>
     <label class="f" id="gArrL" style="margin-bottom:8px">Susunan beberapa tahap<select class="in" id="gArr"><option value="sta">Berdampingan per STA</option><option value="tahap">Berurutan per tahap</option></select></label>
     <p style="margin:6px 0"><b id="gCount"></b> <span class="note" id="gPgInfo"></span></p>
@@ -155,19 +165,7 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
     <div class="lgrid" id="exGrid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
   </div>
   <div id="stdFoto">
-  <details class="grp" id="gChk"><summary><span>Cek kelengkapan foto<span class="note gsum" id="chkSum"></span></span></summary><div id="chkBody"></div></details>
-  <div class="card">
-    <h3>Tahap foto</h3>
-    <div class="stagebar" id="stBar" style="margin:0 0 8px"></div>
-    <div class="btns"><button class="btn sm pri" id="stNew">+ Tahap</button><button class="btn sm" id="stRen">Ganti nama</button><button class="btn sm" id="stUp" aria-label="Geser ke kiri">◀</button><button class="btn sm" id="stDown" aria-label="Geser ke kanan">▶</button><button class="btn sm bad" id="stDel">Hapus tahap</button></div>
-    <p class="note" style="margin-bottom:0">Berlaku untuk Umum dan semua item. Urutan di sini adalah urutan cetak.</p>
-  </div>
-  <div class="card">
-    <h2>Foto per STA</h2>
-    <p class="note">Setiap STA punya satu slot untuk tiap tahap. Di HP, slot foto bisa langsung membuka kamera. Daftar STA otomatis diurutkan dari yang terkecil.</p>
-    <div class="stats" id="stats"></div>
-    <div class="btns" style="margin-top:12px"><button class="btn sm" id="selMode">Pilih STA</button><span id="selBar" class="btns hide"><button class="btn sm" id="selAll">Pilih semua</button><button class="btn sm" id="selNone">Batal pilih</button><span class="note" id="selInfo" style="margin:0"></span></span><span style="flex:1"></span><button class="btn sm" id="mvBtn">Pindahkan ke item…</button><button class="btn sm bad" id="bulkDel">Hapus massal…</button></div>
-  </div>
+  <details class="grp" id="gAddBox"><summary>Tambah STA &amp; unggah foto</summary><div>
   <div class="tools">
     <div class="card">
       <h3>Buat deret STA sekaligus</h3>
@@ -205,9 +203,29 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
     <div class="btns"><span class="btn dark file">+ Tambah foto<input type="file" id="lsAdd" accept="image/*" multiple></span><button class="btn bad" id="lsClr">Hapus semua di tahap ini</button></div>
     <div class="lgrid" id="lsGrid"></div>
   </div>
-  <div id="galBar" class="banner" hidden><span id="galMsg"></span><div class="btns" style="margin-top:8px"><button class="btn sm pri" id="galOpen">Simpan ke galeri</button></div></div>
-  <div class="list" id="list"></div>
+  </div></details>
+  <details class="grp" id="gChk"><summary><span>Cek kelengkapan foto<span class="note gsum" id="chkSum"></span></span></summary><div id="chkBody"></div></details>
+  <details class="grp" id="gKel"><summary>Kelola item, tahap &amp; hapus</summary><div>
+    <h3>Item pekerjaan</h3>
+    <div class="btns"><button class="btn sm pri" id="gNew">+ Item</button><button class="btn sm" id="gRen">Ganti nama</button><button class="btn sm" id="gUp" aria-label="Geser ke kiri">◀</button><button class="btn sm" id="gDown" aria-label="Geser ke kanan">▶</button><button class="btn sm bad" id="gDel">Hapus item</button></div>
+    <p class="note" id="gNote" style="margin-bottom:0"></p>
+    <div id="kelStd">
+  <div class="sub">
+    <h3>Tahap foto</h3>
+    <div class="stagebar" id="stBar" style="margin:0 0 8px"></div>
+    <div class="btns"><button class="btn sm pri" id="stNew">+ Tahap</button><button class="btn sm" id="stRen">Ganti nama</button><button class="btn sm" id="stUp" aria-label="Geser ke kiri">◀</button><button class="btn sm" id="stDown" aria-label="Geser ke kanan">▶</button><button class="btn sm bad" id="stDel">Hapus tahap</button></div>
+    <p class="note" style="margin-bottom:0">Berlaku untuk Umum dan semua item. Urutan di sini adalah urutan cetak.</p>
   </div>
+    <div class="sub" id="selHome"><h3>Pilih, pindahkan, hapus massal</h3><div id="selWrap"><div class="btns" style="margin-top:12px"><button class="btn sm" id="selMode">Pilih STA</button><span id="selBar" class="btns hide"><button class="btn sm" id="selAll">Pilih semua</button><button class="btn sm" id="selNone">Batal pilih</button><span class="note" id="selInfo" style="margin:0"></span></span><span style="flex:1"></span><button class="btn sm" id="mvBtn">Pindahkan ke item…</button><button class="btn sm bad" id="bulkDel">Hapus massal…</button></div></div></div>
+    </div>
+  </div></details>
+  <div id="galBar" class="banner" hidden><span id="galMsg"></span><div class="btns" style="margin-top:8px"><button class="btn sm pri" id="galOpen">Simpan ke galeri</button></div></div>
+  <div id="selTop"></div>
+  <div class="list" id="list"></div>
+  <p class="note hide" id="noHit">Tidak ada STA yang cocok.</p>
+  <div id="fbar"><button class="btn" id="fAdd">+ STA</button><button class="btn pri" id="fNext"></button></div>
+  </div>
+  <div hidden><div class="stats" id="stats"></div></div>
 </section>
 
 <style>
@@ -1304,9 +1322,9 @@ function sortItems(){ P.items.sort((a, b) => a.sta - b.sta); }
 const camBtn = (it, s, label) => `<button class="camb" data-cam="${s}" aria-label="Ambil foto ${esc(stName(s))} STA ${esc(fmtSta(it.sta, '+'))}"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg><span>${label}</span></button>`;
 const slotCam = (it, s) => `<div class="sw">${slot(it, s)}</div>`;
 function slot(it, s){ const f = it.ph[s];
-  if (!f) return `<label class="slot empty"><input type="file" accept="image/*" data-stage="${s}" aria-label="Foto ${esc(stName(s))} STA ${esc(fmtSta(it.sta, '+'))}"><span>+ Foto ${esc(stName(s))}</span><span class="tag">${esc(stName(s))}</span></label><div class="acts">${camBtn(it, s, 'Ambil foto')}</div>`;
-  return `<div class="slot"><img src="${esc(urls[f.k] || '')}" data-view="${s}" alt="Foto ${esc(stName(s))}" loading="lazy"><span class="tag">${esc(stName(s))}</span></div><div class="acts">
-    ${camBtn(it, s, 'Ambil')}<span><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg>Ganti<input type="file" accept="image/*" data-stage="${s}"></span><button data-rot="${s}"><svg class="ic" aria-hidden="true"><use href="#i-rot"/></svg>Putar</button><button data-rm="${s}"><svg class="ic" aria-hidden="true"><use href="#i-del"/></svg>Hapus</button></div>`; }
+  if (!f) return `<label class="slot empty"><input type="file" accept="image/*" data-stage="${s}" aria-label="Foto ${esc(stName(s))} STA ${esc(fmtSta(it.sta, '+'))}"><span>+ Foto ${esc(stName(s))}</span><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg><span class="tag">${esc(stName(s))}</span></label><div class="acts" data-t="STA ${esc(fmtSta(it.sta, '+'))} · ${esc(stName(s))}">${camBtn(it, s, 'Ambil foto')}<span><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg>Galeri<input type="file" accept="image/*" data-stage="${s}"></span><button class="shx" data-shx aria-label="Tutup">✕</button></div>`;
+  return `<div class="slot"><img src="${esc(urls[f.k] || '')}" data-view="${s}" alt="Foto ${esc(stName(s))}" loading="lazy"><span class="tag">${esc(stName(s))}</span></div><div class="acts" data-t="STA ${esc(fmtSta(it.sta, '+'))} · ${esc(stName(s))}"><button data-look="${s}"><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg>Lihat</button>
+    ${camBtn(it, s, 'Ambil')}<span><svg class="ic" aria-hidden="true"><use href="#i-img"/></svg>Ganti<input type="file" accept="image/*" data-stage="${s}"></span><button data-rot="${s}"><svg class="ic" aria-hidden="true"><use href="#i-rot"/></svg>Putar</button><button data-rm="${s}"><svg class="ic" aria-hidden="true"><use href="#i-del"/></svg>Hapus</button><button class="shx" data-shx aria-label="Tutup">✕</button></div>`; }
 let selOn = false; const sel = new Set(); let lsSt = '50', stSel = '0';
 function renderLoose(){ const L = P.loose;
   $('#lsTabs').innerHTML = STAGES.map(s => `<button class="chip" data-ls="${s}" aria-pressed="${s === lsSt}">${esc(stName(s))} (${(L[s] || []).length})</button>`).join('');
@@ -1432,10 +1450,10 @@ async function rekapDo(kind){ if (!chkStages().length) return toast('Pilih minim
   if (ok) { a.remove(); toast('Teks rekap disalin. Tempel di WhatsApp.'); } else toast('Salin teks dari kotak di bawah.'); }
 $('#gChk').addEventListener('toggle', renderChk);
 $('#chkBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.ckst) { const off = new Set(P.chkOff || ['pl']); off.has(b.dataset.ckst) ? off.delete(b.dataset.ckst) : off.add(b.dataset.ckst); P.chkOff = [...off]; saveP(); renderChk(); }
+  if (b.dataset.ckst) { const off = new Set(P.chkOff || ['pl']); off.has(b.dataset.ckst) ? off.delete(b.dataset.ckst) : off.add(b.dataset.ckst); P.chkOff = [...off]; saveP(); renderFoto(); }
   else if (b.dataset.ckg) { P.active = b.dataset.ckg; saveP(); renderFoto(); }
   else if (b.dataset.rekap) rekapDo(b.dataset.rekap);
-  else if ('ckgo' in b.dataset) { const x = $(`#list .item[data-id="${b.closest('tr').dataset.id}"]`); x?.scrollIntoView({behavior:'smooth', block:'start'}); } });
+  else if ('ckgo' in b.dataset) { fltMiss = false; $('#staFind').value = ''; applyFlt(); const x = $(`#list .item[data-id="${b.closest('tr').dataset.id}"]`); x?.scrollIntoView({behavior:'smooth', block:'start'}); } });
 $('#chkBody').addEventListener('change', async e => { const el = e.target; if (el.id === 'chkOnly') { chkOnly = el.checked; return renderChk(); }
   if (el.type !== 'file' || !el.files[0]) return; const it = P.items.find(x => x.id === el.closest('tr').dataset.id), s = el.dataset.stage, file = el.files[0]; if (!it) return;
   busy('Memproses foto…');
@@ -1463,14 +1481,49 @@ function renderFoto(){ syncStages(); renderGal(); renderGroups(); renderLoose();
   const nx = P.items.length ? Math.max(...P.items.map(i => i.sta)) + (P.lastInt || 50) : 0;
   $('#addOneNote').textContent = `"+ STA berikutnya" menambah satu STA setelah STA terakhir, yaitu ${fmtSta(nx, '+')} (interval ${P.lastInt || 50} m).`;
   $('#stats').innerHTML = `<span><b>${P.items.length}</b> STA</span>` + STAGES.map(s => `<span><b>${n(s)}</b> foto ${esc(stName(s))}</span>`).join('');
-  $('#list').innerHTML = P.items.length ? P.items.map(it => `<div class="item${sel.has(it.id) ? ' picked' : ''}" data-id="${it.id}">${selOn ? `<label class="f chk pick"><input type="checkbox" class="psel"${sel.has(it.id) ? ' checked' : ''}> Pilih STA ${esc(fmtSta(it.sta, '+'))}</label>` : ''}<div class="ihead">
+  $('#list').innerHTML = P.items.length ? P.items.map(it => `<div class="item${sel.has(it.id) ? ' picked' : ''}${itEdit.has(it.id) ? ' edit' : ''}" data-id="${it.id}" data-miss="${chkStages().filter(x => !it.ph[x]).length}">${selOn ? `<label class="f chk pick"><input type="checkbox" class="psel"${sel.has(it.id) ? ' checked' : ''}> Pilih STA ${esc(fmtSta(it.sta, '+'))}</label>` : ''}${itop(it)}<div class="ihead">
     <label class="f">STA<input class="in sta" value="${esc(fmtSta(it.sta, '+'))}" inputmode="decimal"></label>
     <label class="f">Segmen<input class="in seg" value="${esc(it.seg || '')}"></label>
     <label class="f">Catatan<input class="in inote" value="${esc(it.note || '')}" placeholder="opsional"></label>
     <button class="btn sm bad del">Hapus STA</button></div>
     <div class="slots">${STAGES.map(s => slotCam(it, s)).join('')}</div></div>`).join('')
-    : `<div class="card empty-state"><h3>Belum ada STA</h3><p>Buat deret STA di atas (misalnya 0+000 sampai 1+000 tiap 50 m) atau langsung unggah banyak foto sekaligus.</p></div>`;
+    : `<div class="card empty-state"><h3>Belum ada STA</h3><p>Buka <b>Tambah STA &amp; unggah foto</b>, buat deret (misalnya 0+000 sampai 1+000 tiap 50 m) atau langsung unggah banyak foto sekaligus.</p></div>`;
+  renderSum();
 }
+/* ---------- tampilan ringkas tab Foto ---------- */
+let fltMiss = false, lastSt = '', sumGid = '';
+const itEdit = new Set();
+const itop = it => { const st = chkStages(), n = st.filter(x => it.ph[x]).length;
+  return `<button class="itop" data-ed aria-label="Ubah atau hapus STA ${esc(fmtSta(it.sta, '+'))}"><b>STA ${esc(fmtSta(it.sta, '+'))}</b><span class="note">${esc([it.seg, it.note].filter(Boolean).join(' · '))}</span><em class="${n === st.length ? 'ok' : ''}">${n === st.length ? '✓ ' : ''}${n}/${st.length}</em><span aria-hidden="true">⋮</span></button>`; };
+/* foto berikutnya: tahap yang terakhir dipotret, urut STA; bila sudah habis pindah ke tahap berikutnya yang kurang */
+function nextShot(){ const st = chkStages(), list = P.items.slice().sort((a, b) => a.sta - b.sta);
+  for (const s of (st.includes(lastSt) ? [lastSt, ...st] : st)) { const it = list.find(x => !x.ph[s]); if (it) return {it, s}; } return null; }
+function applyFlt(){ const q = $('#staFind').value.replace(/[^0-9]/g, ''); let n = 0;
+  $$('#list .item').forEach(el => { const it = P.items.find(x => x.id === el.dataset.id), ok = it && (!fltMiss || +el.dataset.miss > 0) && (!q || fmtSta(it.sta, '+').replace(/[^0-9]/g, '').includes(q)); el.classList.toggle('hide', !ok); if (ok) n++; });
+  $('#noHit').classList.toggle('hide', !P.items.length || n > 0); $$('[data-flt]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.flt === 'miss') === fltMiss)); }
+function renderSum(){ const g = grp(), ex = g.type === 'extra', st = chkStages(), total = P.items.length * st.length, miss = ex ? 0 : chkMissing(g, st);
+  if (sumGid !== g.id) { sumGid = g.id; $('#staFind').value = ''; fltMiss = false; itEdit.clear(); if (!ex && !P.items.length) $('#gAddBox').open = true; }
+  $('#sumStd').classList.toggle('hide', ex); $('#kelStd').classList.toggle('hide', ex);
+  $('#pgTxt').textContent = `${P.items.length} STA · ${total - miss} dari ${total} foto`; $('#pgMiss').textContent = !total ? '' : miss ? `Kurang ${miss}` : 'Lengkap ✓'; $('#pgMiss').style.color = miss ? '' : '#2e7d32';
+  $('#pgBar').style.width = (total ? (total - miss) / total * 100 : 0) + '%';
+  (selOn ? $('#selTop') : $('#selHome')).append($('#selWrap'));
+  const n = ex ? null : nextShot(); $('#fNext').hidden = !n; if (n) $('#fNext').textContent = `📷 ${fmtSta(n.it.sta, '+')} · ${stName(n.s)}`;
+  applyFlt(); }
+$('#staFind').oninput = applyFlt;
+$('.sum').addEventListener('click', e => { const b = e.target.closest('[data-flt]'); if (b) { fltMiss = b.dataset.flt === 'miss'; applyFlt(); } });
+$('#fNext').onclick = () => { const n = nextShot(); if (n) camOpen(n.it, n.s); };
+$('#fAdd').onclick = () => { $('#gAddBox').open = true; $('#gAddBox').scrollIntoView({behavior:'smooth', block:'start'}); };
+const shClose = () => $$('#list .sw.open').forEach(x => x.classList.remove('open'));
+/* ketuk kotak foto: buka panel aksi (fase tangkap, sebelum pemilih file atau zoom) */
+$('#list').addEventListener('click', e => {
+  const ed = e.target.closest('[data-ed]'); if (ed) { const el = ed.closest('.item'), id = el.dataset.id; itEdit.has(id) ? itEdit.delete(id) : itEdit.add(id); el.classList.toggle('edit'); return; }
+  const box = e.target.closest('.slot'); if (box) { e.preventDefault(); e.stopPropagation(); shClose(); return box.parentElement.classList.add('open'); }
+  const sw = e.target.closest('.sw.open'); if (!sw) return;
+  const look = e.target.closest('[data-look]'); if (look) { const x = itemOf(look); shClose(); return x && vwOpen(x, look.dataset.look); }
+  if (e.target.closest('[data-shx]') || e.target.classList.contains('acts')) return shClose();
+  if (!e.target.closest('input')) setTimeout(shClose, 0); }, true);
+$('#list').addEventListener('change', shClose);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') shClose(); });
 /* ---------- kamera: ambil foto, bayangan 0%, simpan ke galeri ---------- */
 let cam = null, camNo = location.protocol === 'content:';
 const stopCam = () => { $('#tgTorch').hidden = true; $('#tgTorch').setAttribute('aria-pressed', false); cam?.stream?.getTracks().forEach(t => t.stop()); if (cam) cam.stream = null; $('#camV').srcObject = null; };
@@ -1545,6 +1598,7 @@ function camClose(){ geoStop(); $('#capBox').hidden = true; stopCam(); if (cam?.
 function camNative(){ stopCam(); $('#camNat').click(); }
 function camOpen(it, s, gid){
   const zero = STAGES.find(x => stNum(x) === '0'), r = zero && s !== zero ? it.ph[zero] : null;
+  lastSt = s;
   cam = {pid:P.id, gid:gid || grp().id, id:it.id, s, ref:r ? urls[r.k] : '', sta:'STA ' + fmtSta(it.sta, '+'), cond:stNum(s) != null ? `KONDISI ${stNum(s)}%` : stName(s).toUpperCase()};
   capLoad().then(() => { geoStart(); capUi(); if (cam?.mode === 'rev') camStamp(); });
   if (r) $('#camGhost').src = cam.ref;
@@ -2076,7 +2130,7 @@ function renderAllFmt(){ if (isFmt()) fillForm(); }
 const fmtButtons = () => $$('[data-fmt]').forEach(b => b.setAttribute('aria-pressed', isFmt()));
 function closeFmt(){ if (!isFmt()) return; $('#gAll').hidden = true; if ($('#edSheet').hidden) document.body.classList.remove('sheeton'); fmtButtons(); }
 function openFullFmt(){ if (tab === 'proyek') showTab('foto'); closeSheet();
-  if (tab === 'cetak') { const l = selTargets(); if (!l.includes(grp())) P.active = l[0].id; } else $('#gPrev').open = true;
+  if (tab === 'cetak') { const l = selTargets(); if (!l.includes(grp())) P.active = l[0].id; }
   $('#gAll').hidden = false; document.body.classList.add('sheeton'); fmtButtons(); renderGFmt(); fillForm(); redrawPrev();
   $(`#t-${tab} [data-fmt]`)?.scrollIntoView({block:'start'}); }
 $$('[data-fmt]').forEach(b => b.onclick = () => isFmt() ? closeFmt() : openFullFmt());
