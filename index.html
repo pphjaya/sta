@@ -38,9 +38,13 @@ input,select,button{font:inherit;color:inherit}
 .sw .acts{position:static;background:none;padding:0;flex-wrap:nowrap;gap:4px}
 .sw .acts>*{position:relative;flex:1 1 0;min-width:0;min-height:44px;padding:4px 0;flex-direction:column;gap:2px;font-size:11px;background:var(--pan);color:var(--ink);border:1px solid var(--ln)}
 .sw .acts>.camb{width:auto;border-color:var(--acc)}.sw .slot>img{cursor:zoom-in}.lc img{cursor:zoom-in}
-#capBox{background:#181818;padding:8px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-height:38vh;overflow:auto}
-#capBox label{display:flex;align-items:center;gap:5px}#capBox select,#capBox input[type=text]{background:#222;color:#fff;border:1px solid #555;border-radius:6px;padding:5px;font:inherit}#capTx{flex:1;min-width:180px}#capGps{width:100%;color:#aaa;font-size:12px}
-#camTools{display:flex;gap:6px;justify-content:center;padding:0 8px 6px}#camBox .tg{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1px solid #555;background:none;color:#ddd;font:inherit;font-size:13px}
+#capBox{position:absolute;inset:0;z-index:5;background:#141414;overflow:auto;font-size:14px;padding:0 12px 24px}
+.caphead{position:sticky;top:0;z-index:2;background:#141414;display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:16px}
+#capPrev{display:block;max-width:100%;max-height:34vh;margin:0 auto 4px;border-radius:8px;background:#333}
+.capsec{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 0;border-top:1px solid #333}.capsec h4{width:100%;margin:0;font-size:13px;color:#aaa;font-weight:600}
+#capBox label{display:flex;align-items:center;gap:6px}#capBox select,#capBox input[type=text],#capBox textarea{background:#222;color:#fff;border:1px solid #555;border-radius:6px;padding:7px;font:inherit}#capTx{width:100%;box-sizing:border-box;resize:vertical}#capPre,#capPreName{flex:1;min-width:150px}#capGps,#capHdg{width:100%;color:#aaa;font-size:12px}#capGps:empty,#capHdg:empty{display:none}
+#camView{overflow:hidden}#camFrame{position:absolute;box-shadow:0 0 0 2000px rgba(0,0,0,.62);outline:1px solid #fff8;pointer-events:none}#camHdg{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#0008;border-radius:12px;padding:3px 10px;font-size:13px;pointer-events:none}
+#camTools{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:0 6px 6px}#camBox #camTools .tg{white-space:nowrap;padding:7px 9px}#camBox .tg{display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:20px;border:1px solid #555;background:none;color:#ddd;font:inherit;font-size:13px}
 #camBox .tg[aria-pressed=true]{background:#f4b400;border-color:#f4b400;color:#111}#camBox [hidden]{display:none!important}
 #camBox .btns .btn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;min-width:62px;padding:8px 8px}
 #camBox .btns{flex-wrap:nowrap;gap:6px;align-items:center}
@@ -481,10 +485,17 @@ body{padding-bottom:64px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol><symbol id="i-rot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol><symbol id="i-del" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol><symbol id="i-ghost" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="12" height="12" rx="2"/><rect x="8" y="8" width="12" height="12" rx="2"/></symbol><symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></symbol><symbol id="i-torch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></symbol><symbol id="i-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-4-4M17 17H4l4 4"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l7 7-7 7M13 5l7 7-7 7"/></symbol><symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol></svg>
 <div id="camBox" hidden role="dialog" aria-modal="true" aria-label="Ambil foto">
   <div id="camT"></div>
-  <div id="camTools"><button class="tg" id="tgGhost"><svg class="ic" aria-hidden="true"><use href="#i-ghost"/></svg>Bayangan</button><button class="tg" id="tgGrid"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Garis</button><button class="tg" id="tgTorch" aria-pressed="false" hidden><svg class="ic" aria-hidden="true"><use href="#i-torch"/></svg>Lampu</button><button class="tg" id="tgCap" aria-pressed="false">Cap</button></div>
-  <div id="capBox" hidden><label><input type="checkbox" data-cap="on"><b>Pakai cap di foto</b></label><label><input type="checkbox" data-cap="sta">STA</label><label><input type="checkbox" data-cap="cond">Kondisi</label><label><input type="checkbox" data-cap="date">Tanggal</label><label><input type="checkbox" data-cap="time">Jam</label><label><input type="checkbox" data-cap="gps">GPS</label>
-    <label>Letak<select data-cap="pos"><option value="bl">Kiri bawah</option><option value="br">Kanan bawah</option><option value="tl">Kiri atas</option><option value="tr">Kanan atas</option></select></label><input type="text" id="capTx" data-cap="text" maxlength="80" placeholder="Teks sendiri (opsional)"><span id="capGps"></span></div>
-  <div id="camView"><video id="camV" playsinline muted autoplay></video><img id="camShot" alt="Hasil foto"><img id="camGhost" alt=""><div id="camGrid" hidden><div id="camHz" hidden></div></div><p id="camMsg" hidden></p></div>
+  <div id="camTools"><button class="tg" id="tgGhost"><svg class="ic" aria-hidden="true"><use href="#i-ghost"/></svg>Bayangan</button><button class="tg" id="tgGrid"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Garis</button><button class="tg" id="tgTorch" aria-pressed="false" hidden><svg class="ic" aria-hidden="true"><use href="#i-torch"/></svg>Lampu</button><button class="tg" id="tgRatio">Rasio: Asli</button><button class="tg" id="tgCap" aria-pressed="false">Cap</button></div>
+  <div id="capBox" hidden><div class="caphead"><b>Pengaturan cap</b><button class="btn pri" id="capDone">Selesai</button></div>
+    <canvas id="capPrev" aria-label="Contoh hasil cap"></canvas>
+    <div class="capsec"><label><input type="checkbox" data-cap="on"><b>Pakai cap di foto</b></label></div>
+    <div class="capsec"><h4>Data yang ditampilkan</h4><label><input type="checkbox" data-cap="sta">STA</label><label><input type="checkbox" data-cap="cond">Kondisi</label><label><input type="checkbox" data-cap="item">Nama item</label><label><input type="checkbox" data-cap="kegiatan">Kegiatan</label><label><input type="checkbox" data-cap="ruas">Ruas</label><label><input type="checkbox" data-cap="date">Tanggal</label><label><input type="checkbox" data-cap="time">Jam</label><label><input type="checkbox" data-cap="gps">GPS</label><span id="capGps"></span></div>
+    <div class="capsec"><h4>Teks sendiri (Enter untuk baris baru)</h4><textarea id="capTx" data-cap="text" rows="4" maxlength="400" placeholder="Contoh:&#10;REHABILITASI JALAN&#10;RUAS SAUSU - TAMBU"></textarea></div>
+    <div class="capsec"><h4>Tampilan teks</h4><label>Letak<select data-cap="pos"><option value="tl">Kiri atas</option><option value="tc">Tengah atas</option><option value="tr">Kanan atas</option><option value="bl">Kiri bawah</option><option value="bc">Tengah bawah</option><option value="br">Kanan bawah</option></select></label><label>Ukuran<select data-cap="size"><option value="0.75">Kecil</option><option value="1">Sedang</option><option value="1.3">Besar</option></select></label><label>Warna<select data-cap="color"><option value="#ffffff">Putih</option><option value="#ffd400">Kuning</option></select></label><label>Latar<select data-cap="bg"><option value="0">Tanpa</option><option value="0.3">Tipis</option><option value="0.45">Sedang</option><option value="0.7">Gelap</option></select></label></div>
+    <div class="capsec"><h4>Logo</h4><label><input type="checkbox" data-cap="logo">Tampilkan logo</label><label>Letak<select data-cap="logoPos"><option value="tl">Kiri atas</option><option value="tc">Tengah atas</option><option value="tr">Kanan atas</option><option value="bl">Kiri bawah</option><option value="bc">Tengah bawah</option><option value="br">Kanan bawah</option></select></label><button class="btn" id="capLogoPick">Pilih gambar logo</button><input type="file" id="capLogoF" accept="image/*" hidden></div>
+    <div class="capsec"><h4>Arah mata angin</h4><label><input type="checkbox" data-cap="compass">Tampilkan</label><label>Letak<select data-cap="hdgPos"><option value="tl">Kiri atas</option><option value="tc">Tengah atas</option><option value="tr">Kanan atas</option><option value="bl">Kiri bawah</option><option value="bc">Tengah bawah</option><option value="br">Kanan bawah</option></select></label><span id="capHdg"></span></div>
+    <div class="capsec"><h4>Preset</h4><select id="capPre" aria-label="Preset tersimpan"></select><button class="btn" id="capPreDel">Hapus preset</button><input type="text" id="capPreName" maxlength="30" placeholder="Nama preset baru"><button class="btn" id="capPreSave">Simpan preset</button></div></div>
+  <div id="camView"><video id="camV" playsinline muted autoplay></video><img id="camShot" alt="Hasil foto"><img id="camGhost" alt=""><div id="camFrame" hidden></div><div id="camGrid" hidden><div id="camHz" hidden></div></div><span id="camHdg" hidden></span><p id="camMsg" hidden></p></div>
   <div id="camCtl">
     <label id="camOpW">Ketebalan<input type="range" id="camOp" min="5" max="80" value="40"></label>
     <div class="btns" id="camLive"><button class="btn" data-cam-x><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Tutup</button><button class="btn" id="camSnap" aria-label="Jepret"></button><button class="btn" data-cam-nat><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Kamera HP</button></div>
@@ -1591,11 +1602,17 @@ function camNextItem(){ const g = P.groups.find(x => x.id === cam?.gid); if (!g)
 /* arah HP dibaca dari sensor, supaya foto mendatar tetap lanskap walau Putar otomatis mati */
 let tilt = null;
 const camRotN = () => tilt == null || !/Android/.test(navigator.userAgent) ? 0 : (((screen.orientation?.angle || 0) - tilt + 360) % 360) / 90;
-function camGridFit(){ const v = $('#camV'), a = $('#camView'), g = $('#camGrid').style; if (!v.videoWidth) return; const k = Math.min(a.clientWidth/v.videoWidth, a.clientHeight/v.videoHeight), w = v.videoWidth*k, h = v.videoHeight*k;
-  g.left = (a.clientWidth - w)/2 + 'px'; g.top = (a.clientHeight - h)/2 + 'px'; g.right = g.bottom = 'auto'; g.width = w + 'px'; g.height = h + 'px'; }
-$('#camV').addEventListener('resize', camGridFit);
+const RATIOS = ['', '4:3', '16:9', '1:1'];
+const ratioOf = () => { const [a, b] = String(capSet.ratio || '').split(':').map(Number); return a && b ? a/b : 0; };
+function camRect(){ const v = $('#camV'), a = $('#camView'); if (!v.videoWidth) return null; const k = Math.min(a.clientWidth/v.videoWidth, a.clientHeight/v.videoHeight); let w = v.videoWidth*k, h = v.videoHeight*k; const r = ratioOf();
+  if (r) { const t = w >= h ? r : 1/r; if (w/h > t) w = h*t; else h = w/t; }
+  return {w, h, l:(a.clientWidth - w)/2, t:(a.clientHeight - h)/2}; }
+function camGridFit(){ const q = camRect(), f = $('#camFrame'); f.hidden = !(q && ratioOf() && cam?.mode === 'live'); if (!q) return;
+  for (const e of [f, $('#camGrid')]) { const g = e.style; g.left = q.l + 'px'; g.top = q.t + 'px'; g.right = g.bottom = 'auto'; g.width = q.w + 'px'; g.height = q.h + 'px'; } }
+$('#camV').addEventListener('resize', () => camGhostFit());
 function camGhostFit(){ camGridFit(); const n = cam?.mode === 'live' ? (4 - camRotN()) % 4 : 0, v = $('#camView'), g = $('#camGhost').style, side = n % 2;
-  g.width = (side ? v.clientHeight : v.clientWidth) + 'px'; g.height = (side ? v.clientWidth : v.clientHeight) + 'px';
+  const q = cam?.mode === 'live' && ratioOf() ? camRect() : null, W = q ? q.w : v.clientWidth, H = q ? q.h : v.clientHeight;
+  g.width = (side ? H : W) + 'px'; g.height = (side ? W : H) + 'px';
   g.left = g.top = '50%'; g.right = g.bottom = 'auto'; g.transform = `translate(-50%,-50%) rotate(${n * 90}deg)`; }
 function onTilt(e){ const a = e.accelerationIncludingGravity; if (!a || a.x == null || Math.max(Math.abs(a.x), Math.abs(a.y)) < 4) { $('#camHz').hidden = true; return; } camLevel(a);
   const t = Math.abs(a.x) > Math.abs(a.y) ? (a.x > 0 ? 90 : 270) : (a.y > 0 ? 0 : 180); if (t !== tilt) { tilt = t; camGhostFit(); } }
@@ -1604,47 +1621,124 @@ window.addEventListener('resize', () => { if (cam) camGhostFit(); });
 function camShow(mode, msg){ const rev = mode === 'rev'; cam.mode = mode;
   $('#camBox').hidden = false; $('#camV').hidden = mode !== 'live'; $('#camShot').hidden = !rev; $('#camLive').hidden = rev; $('#camRev').hidden = !rev; $('#camSnap').hidden = mode !== 'live';
   $('#camNext').hidden = !$('#camNext').dataset.has;
-  camOpts();
+  camOpts(); hdgShow();
   $('#camMsg').hidden = !msg; $('#camMsg').textContent = msg || ''; camGhostFit(); }
 /* cap di foto: pengaturan milik perangkat, bawaan mati */
-const capSet = {on:false, sta:true, cond:true, date:true, time:true, gps:false, pos:'bl', text:''};
-let geo = null, geoW = null, geoErr = '', capSeq = 0;
+const capSet = {on:false, sta:true, cond:true, item:false, kegiatan:false, ruas:false, date:true, time:true, gps:false, pos:'bl', text:'', size:'1', color:'#ffffff', bg:'0.45', logo:false, logoPos:'tr', compass:false, hdgPos:'tl', ratio:'', presets:[]};
+let geo = null, geoW = null, geoErr = '', capSeq = 0, hdg = null, capLogo = null, capBase = null;
 const geoFresh = () => geo && Date.now() - geo.at < 120000;
-function capUi(){ $$('[data-cap]').forEach(e => e.type === 'checkbox' ? e.checked = !!capSet[e.dataset.cap] : e.value = capSet[e.dataset.cap]);
+const hdgFresh = () => hdg && Date.now() - hdg.at < 5000 ? hdg.v : null;
+const MATA = ['U','TL','T','TG','S','BD','B','BL'];
+const hdgName = v => `${MATA[Math.round(v/45) % 8]} ${Math.round(v) % 360}\u00b0`;
+const capSaveSet = () => idb('kv','put','cap',{...capSet}).catch(() => {});
+function capUi(){ $$('[data-cap]').forEach(e => e.type === 'checkbox' ? e.checked = !!capSet[e.dataset.cap] : e !== document.activeElement && (e.value = capSet[e.dataset.cap]));
   $('#tgCap').setAttribute('aria-pressed', !!capSet.on);
-  $('#capGps').textContent = !(capSet.on && capSet.gps) ? '' : geoFresh() ? `GPS siap (akurasi ±${Math.round(geo.acc)} m)` : geoErr || 'Menunggu GPS…'; }
+  $('#tgRatio').textContent = 'Rasio: ' + (capSet.ratio || 'Asli');
+  $('#capLogoPick').textContent = capLogo ? 'Ganti gambar logo' : 'Pilih gambar logo';
+  $('#capGps').textContent = !(capSet.on && capSet.gps) ? '' : geoFresh() ? `GPS siap (akurasi \u00b1${Math.round(geo.acc)} m)` : geoErr || 'Menunggu GPS\u2026';
+  $('#capHdg').textContent = !(capSet.on && capSet.compass) ? '' : hdgFresh() != null ? 'Kompas siap: ' + hdgName(hdgFresh()) + '. Bisa meleset di dekat besi atau alat berat.' : 'Kompas belum terbaca. Arah hanya tercatat pada kamera aplikasi.';
+  hdgShow(); }
+function capPreList(sel){ $('#capPre').innerHTML = '<option value="">Pilih preset\u2026</option>' + capSet.presets.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join(''); $('#capPre').value = sel ?? ''; }
 let capLoaded = null; /* dibaca saat kamera pertama dibuka (database sudah siap) */
-const capLoad = () => capLoaded ||= idb('kv','get','cap').then(v => { if (v) Object.assign(capSet, v); }).catch(() => {});
+const capLoad = () => capLoaded ||= (async () => { try { const v = await idb('kv','get','cap'); if (v) Object.assign(capSet, v); const l = await idb('kv','get','caplogo'); if (l) capLogo = await decode(l); } catch (e) {} capPreList(); })();
 function geoStop(){ if (geoW != null) navigator.geolocation.clearWatch(geoW); geoW = null; }
 function geoStart(){ if (!(cam && capSet.on && capSet.gps)) return geoStop(); if (geoW != null) return;
   if (!navigator.geolocation) { geoErr = 'GPS tidak tersedia di sini.'; return capUi(); } geoErr = '';
-  geoW = navigator.geolocation.watchPosition(p => { const first = !geoFresh(); geo = {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy, at:Date.now()}; capUi(); if (first && cam?.mode === 'rev') camStamp(); },
+  geoW = navigator.geolocation.watchPosition(p => { const first = !geoFresh(); geo = {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy, at:Date.now()}; capUi(); if (first) capRefresh(); },
     e => { geoErr = e.code === 1 ? 'Izin lokasi ditolak.' : 'GPS belum didapat.'; capUi(); }, {enableHighAccuracy:true, maximumAge:30000, timeout:30000}); }
-function capLines(me){ const d = new Date(me.at || Date.now()), z = n => String(n).padStart(2, '0'), c = capSet;
+/* arah yang dihadap kamera belakang, dari sensor HP */
+function onHdg(e){ if (!(cam && capSet.on && capSet.compass)) return; let v = null;
+  if (e.webkitCompassHeading != null) v = e.webkitCompassHeading;
+  else if (e.alpha != null && (e.absolute || e.type === 'deviceorientationabsolute')) { const R = Math.PI/180, a = e.alpha*R, b = (e.beta || 0)*R, g = (e.gamma || 0)*R,
+      x = -Math.cos(a)*Math.sin(g) - Math.sin(a)*Math.sin(b)*Math.cos(g), y = -Math.sin(a)*Math.sin(g) + Math.cos(a)*Math.sin(b)*Math.cos(g);
+    v = Math.hypot(x, y) > .3 ? Math.atan2(x, y)/R : 360 - e.alpha; }
+  if (v == null) return; const first = hdgFresh() == null; hdg = {v:(v + 360) % 360, at:Date.now()}; hdgShow(); if (first) { capUi(); if (!$('#capBox').hidden) capPreview(); } }
+window.addEventListener('deviceorientationabsolute', onHdg); window.addEventListener('deviceorientation', onHdg);
+function hdgShow(){ const h = $('#camHdg'), v = hdgFresh(), on = capSet.on && capSet.compass && cam?.mode === 'live' && v != null; h.hidden = !on; if (on) h.textContent = hdgName(v); }
+function capLines(me){ const d = new Date(me.at || Date.now()), z = n => String(n).padStart(2, '0'), c = capSet, info = P.info || {}, g = P.groups.find(x => x.id === me.gid);
   return [[c.sta && me.sta, c.cond && me.cond].filter(Boolean).join('  |  '),
+    c.item && g ? g.name : '', c.kegiatan && info.kegiatan ? 'Kegiatan: ' + info.kegiatan : '', c.ruas && info.ruas ? 'Ruas: ' + info.ruas : '',
     [c.date && d.toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}), c.time && `${z(d.getHours())}.${z(d.getMinutes())}`].filter(Boolean).join('  '),
-    c.gps && geoFresh() ? `${geo.lat.toFixed(6)}, ${geo.lon.toFixed(6)} (±${Math.round(geo.acc)} m)` : '', c.text.trim()].filter(Boolean); }
-async function capDraw(blob, lines){ const bm = await decode(blob), c = document.createElement('canvas'), W = c.width = bm.width, H = c.height = bm.height, x = c.getContext('2d');
-  x.drawImage(bm, 0, 0);
-  let fs = Math.max(12, Math.round(Math.max(W, H) * .024)); const font = () => x.font = `bold ${fs}px Arial, Helvetica, sans-serif`, wide = () => Math.max(...lines.map(l => x.measureText(l).width));
-  font(); if (wide() > W * .9) { fs = Math.max(8, Math.floor(fs * W * .9 / wide())); font(); }
-  const pad = Math.round(fs * .5), lh = Math.round(fs * 1.28), bw = Math.ceil(wide()) + pad*2, bh = lines.length*lh + pad*2, m = Math.round(fs * .6),
-    bx = capSet.pos[1] === 'r' ? W - bw - m : m, by = capSet.pos[0] === 'b' ? H - bh - m : m;
-  x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(bx, by, bw, bh); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.textAlign = capSet.pos[1] === 'r' ? 'right' : 'left';
-  lines.forEach((l, i) => x.fillText(l, capSet.pos[1] === 'r' ? bx + bw - pad : bx + pad, by + pad + lh*(i + .5)));
+    c.gps && geoFresh() ? `${geo.lat.toFixed(6)}, ${geo.lon.toFixed(6)} (\u00b1${Math.round(geo.acc)} m)` : '', ...String(c.text || '').split('\n').map(t => t.trim())].filter(Boolean); }
+/* semua unsur cap; yang berbagi sudut disusun bertumpuk */
+function capItems(me){ const c = capSet; return {lines:capLines(me), logo:c.logo ? capLogo : null, hdg:c.compass ? me.hdg ?? null : null}; }
+const capAny = it => it.lines.length || it.logo || it.hdg != null;
+function capPaint(x, W, H, it){ const k = +capSet.size || 1, fs = Math.max(7, Math.round(Math.max(W, H) * .024 * k)), pad = Math.round(fs*.5), lh = Math.round(fs*1.28), m = Math.round(fs*.6), used = {};
+  const place = (pos, w, h) => { const u = used[pos] || 0; used[pos] = u + h + m;
+    return [pos[1] === 'l' ? m : pos[1] === 'r' ? W - w - m : (W - w)/2, pos[0] === 't' ? m + u : H - m - h - u]; };
+  x.save(); x.font = `bold ${fs}px Arial, Helvetica, sans-serif`; x.textBaseline = 'middle';
+  if (it.lines.length) { const max = W*.92 - pad*2, rows = [];
+    for (const l of it.lines) { let cur = ''; for (let word of l.split(/\s+/)) { const t = cur ? cur + ' ' + word : word; if (x.measureText(t).width <= max) { cur = t; continue; }
+          if (cur) rows.push(cur); while (word.length > 1 && x.measureText(word).width > max) { let n = word.length - 1; while (n > 1 && x.measureText(word.slice(0, n)).width > max) n--; rows.push(word.slice(0, n)); word = word.slice(n); } cur = word; }
+      if (cur) rows.push(cur); }
+    const bw = Math.ceil(Math.max(...rows.map(r => x.measureText(r).width))) + pad*2, bh = rows.length*lh + pad*2, pos = capSet.pos, [bx, by] = place(pos, bw, bh), al = pos[1] === 'r' ? 'right' : pos[1] === 'c' ? 'center' : 'left';
+    if (+capSet.bg) { x.fillStyle = `rgba(0,0,0,${+capSet.bg})`; x.fillRect(bx, by, bw, bh); } else { x.shadowColor = '#000'; x.shadowBlur = fs*.3; }
+    x.fillStyle = capSet.color; x.textAlign = al; rows.forEach((r, i) => x.fillText(r, al === 'right' ? bx + bw - pad : al === 'center' ? bx + bw/2 : bx + pad, by + pad + lh*(i + .5))); x.shadowBlur = 0; }
+  if (it.logo) { const side = Math.min(W, H) * .16 * k, q = Math.min(side/it.logo.width, side/it.logo.height), w = it.logo.width*q, h = it.logo.height*q, [lx, ly] = place(capSet.logoPos, w, h); x.drawImage(it.logo, lx, ly, w, h); }
+  if (it.hdg != null) { const r = fs*1.7, w = Math.max(r*2, fs*5), h = r*2 + lh, [cx0, cy0] = place(capSet.hdgPos, w, h), cx = cx0 + w/2, cy = cy0 + r;
+    x.fillStyle = 'rgba(0,0,0,.5)'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = Math.max(1, fs*.12); x.stroke();
+    x.save(); x.translate(cx, cy); x.rotate(-it.hdg*Math.PI/180);
+    x.fillStyle = '#e53935'; x.beginPath(); x.moveTo(0, -r*.45); x.lineTo(r*.2, 0); x.lineTo(-r*.2, 0); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, r*.75); x.lineTo(r*.2, 0); x.lineTo(-r*.2, 0); x.fill();
+    x.textAlign = 'center'; x.font = `bold ${Math.round(fs*.8)}px Arial, Helvetica, sans-serif`; x.fillText('U', 0, -r*.7); x.restore();
+    x.textAlign = 'center'; x.shadowColor = '#000'; x.shadowBlur = fs*.3; x.fillStyle = '#fff'; x.fillText(hdgName(it.hdg), cx, cy + r + lh*.6); x.shadowBlur = 0; }
+  x.restore(); }
+async function capDraw(blob, it){ const bm = await decode(blob), c = document.createElement('canvas'), W = c.width = bm.width, H = c.height = bm.height, x = c.getContext('2d');
+  x.drawImage(bm, 0, 0); capPaint(x, W, H, it);
   const out = await new Promise(r => c.toBlob(r, 'image/jpeg', .93)); if (!out) throw new Error('cap'); return out; }
 /* pratinjau hasil: foto asli (me.blob) tetap bersih, cap disimpan terpisah (me.stamped) */
-function camStamp(){ const me = cam; if (!me?.blob) return; const seq = ++capSeq, blob = me.blob, lines = capSet.on ? capLines(me) : [];
+function camStamp(){ const me = cam; if (!me?.blob) return; const seq = ++capSeq, blob = me.blob, it = capSet.on ? capItems(me) : null;
   const show = b => { if (cam !== me || seq !== capSeq) return; if (me.shotUrl) URL.revokeObjectURL(me.shotUrl); me.shotUrl = URL.createObjectURL(b); $('#camShot').src = me.shotUrl; };
   me.stamped = null;
-  if (!lines.length) { me.capP = null; return show(blob); }
-  me.capP = capDraw(blob, lines).then(b => { if (seq === capSeq) { me.stamped = b; show(b); } }).catch(() => { toast('Cap gagal dibuat, foto tanpa cap.'); show(blob); }); }
-$('#tgCap').onclick = () => { $('#capBox').hidden = !$('#capBox').hidden; capUi(); camGhostFit(); };
+  if (!it || !capAny(it)) { me.capP = null; return show(blob); }
+  me.capP = capDraw(blob, it).then(b => { if (seq === capSeq) { me.stamped = b; show(b); } }).catch(() => { toast('Cap gagal dibuat, foto tanpa cap.'); show(blob); }); }
+/* potong tengah sesuai rasio pilihan, mengikuti arah foto */
+async function ratioCrop(blob){ const r = ratioOf(); if (!r) return blob;
+  const bm = await decode(blob), W = bm.width, H = bm.height, t = W >= H ? r : 1/r; let w = W, h = H; if (W/H > t) w = Math.round(H*t); else h = Math.round(W/t);
+  if (W - w < 3 && H - h < 3) return blob;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(bm, (W - w)/2, (H - h)/2, w, h, 0, 0, w, h);
+  return await new Promise(res => c.toBlob(res, 'image/jpeg', .93)) || blob; }
+/* contoh di panel pengaturan */
+async function capGrab(){ const me = cam, v = $('#camV'), c = document.createElement('canvas'); let src = null, sw = 4, sh = 3;
+  if (me?.mode === 'rev' && me.blob) { src = await decode(me.blob); sw = src.width; sh = src.height; }
+  else if (me?.mode === 'live' && v.videoWidth) { const n = camRotN(), f = document.createElement('canvas'), side = n % 2; f.width = side ? v.videoHeight : v.videoWidth; f.height = side ? v.videoWidth : v.videoHeight;
+    const g = f.getContext('2d'); g.translate(f.width/2, f.height/2); g.rotate(n*Math.PI/2); g.drawImage(v, -v.videoWidth/2, -v.videoHeight/2); src = f; sw = f.width; sh = f.height; }
+  const r = ratioOf(), t = r ? (sw >= sh ? r : 1/r) : sw/sh; let w = sw, h = sh; if (sw/sh > t) w = sh*t; else h = sw/t;
+  const q = 800 / Math.max(w, h); c.width = Math.round(w*q); c.height = Math.round(h*q); const x = c.getContext('2d'); x.fillStyle = '#4a5058'; x.fillRect(0, 0, c.width, c.height);
+  if (src) x.drawImage(src, (sw - w)/2, (sh - h)/2, w, h, 0, 0, c.width, c.height);
+  capBase = c; capPreview(); }
+function capPreview(){ const me = cam, c = $('#capPrev'); if (!me || !capBase) return; c.width = capBase.width; c.height = capBase.height; const x = c.getContext('2d'); x.drawImage(capBase, 0, 0);
+  if (capSet.on) capPaint(x, c.width, c.height, capItems({...me, at:me.blob ? me.at : Date.now(), hdg:me.blob ? me.hdg : hdgFresh()})); }
+function capRefresh(){ if (cam?.mode === 'rev') camStamp(); if (!$('#capBox').hidden) capPreview(); }
+function capChanged(){ capSaveSet(); geoStart(); capUi(); capRefresh(); }
+$('#tgCap').onclick = async () => { await capLoad(); $('#capBox').hidden = false; capPreList(); capUi(); capGrab(); };
+$('#capDone').onclick = () => { $('#capBox').hidden = true; camGhostFit(); };
 $('#capBox').addEventListener('input', e => { const el = e.target, k = el.dataset.cap; if (!k) return; capSet[k] = el.type === 'checkbox' ? el.checked : el.value;
-  idb('kv','put','cap',{...capSet}).catch(() => {}); geoStart(); capUi(); if (cam?.mode === 'rev') camStamp(); });
-function camClose(){ geoStop(); $('#capBox').hidden = true; stopCam(); if (cam?.shotUrl) URL.revokeObjectURL(cam.shotUrl); cam = null; $('#camBox').hidden = true; }
-function camNative(){ stopCam(); $('#camNat').click(); }
-function camOpen(it, s, gid){
+  if (k === 'compass' && el.checked) window.DeviceOrientationEvent?.requestPermission?.().catch(() => {});
+  if (k === 'logo' && el.checked && !capLogo) $('#capLogoF').click();
+  capChanged(); });
+$('#capLogoPick').onclick = () => $('#capLogoF').click();
+$('#capLogoF').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const bm = await decode(f), q = Math.min(1, 600/Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bm.width*q)); c.height = Math.max(1, Math.round(bm.height*q)); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/png')); capLogo = await decode(b); await idb('kv','put','caplogo',b); capSet.logo = true; capChanged(); }
+  catch (err) { toast('Gambar logo tidak bisa dibaca.'); } };
+const CAP_KEYS = ['on','sta','cond','item','kegiatan','ruas','date','time','gps','pos','text','size','color','bg','logo','logoPos','compass','hdgPos','ratio'];
+$('#capPreSave').onclick = () => { const name = $('#capPreName').value.trim(); if (!name) return toast('Isi nama preset dulu.'); const v = {}; CAP_KEYS.forEach(k => v[k] = capSet[k]);
+  let i = capSet.presets.findIndex(x => x.name === name); if (i < 0) i = capSet.presets.push({name, v}) - 1; else capSet.presets[i].v = v; $('#capPreName').value = ''; capSaveSet(); capPreList(String(i)); toast('Preset disimpan.'); };
+$('#capPre').onchange = e => { const x = capSet.presets[e.target.value]; if (!x || e.target.value === '') return; Object.assign(capSet, x.v); capChanged(); capGrab(); camGhostFit(); };
+$('#capPreDel').onclick = () => { const v = $('#capPre').value; if (v === '') return toast('Pilih preset dulu.'); const x = capSet.presets[v]; if (!confirm(`Hapus preset "${x.name}"?`)) return; capSet.presets.splice(v, 1); capSaveSet(); capPreList(); };
+$('#tgRatio').onclick = async () => { await capLoad(); capSet.ratio = RATIOS[(RATIOS.indexOf(capSet.ratio) + 1) % RATIOS.length]; capSaveSet(); capUi(); camGhostFit(); if (cam?.mode === 'rev' && cam.raw) camCrop(); };
+/* camGen membatalkan pembukaan kamera yang sudah basi */
+let camGen = 0;
+const camWait = v => { try { v ? localStorage.setItem('stadoc-camwait', JSON.stringify(v)) : localStorage.removeItem('stadoc-camwait'); } catch (e) {} };
+function camClose(){ camGen++; camWait(); geoStop(); $('#capBox').hidden = true; stopCam(); if (cam?.shotUrl) URL.revokeObjectURL(cam.shotUrl); cam = null; $('#camBox').hidden = true; }
+function camNative(){ camGen++; stopCam(); if (cam) { cam.nat = true; camWait({pid:cam.pid, gid:cam.gid, id:cam.id, ex:cam.ex, s:cam.s, at:Date.now()}); } $('#camNat').click(); }
+/* kamera aplikasi mati setelah pindah aplikasi: nyalakan lagi */
+function camResume(){ if (!cam || cam.nat || document.hidden || $('#camBox').hidden || cam.mode !== 'live' || cam.opening) return;
+  const t = cam.stream?.getVideoTracks()[0];
+  if (!t || t.readyState !== 'live') return camLive();
+  if ($('#camV').paused) $('#camV').play().catch(() => camLive()); }
+function camOpen(it, s, gid, again){
   const zero = STAGES.find(x => stNum(x) === '0'), r = zero && s !== zero ? it.ph[zero] : null;
   lastSt = s;
   cam = {pid:P.id, gid:gid || grp().id, id:it.id, s, ref:r ? urls[r.k] : '', sta:'STA ' + fmtSta(it.sta, '+'), cond:stNum(s) != null ? `KONDISI ${stNum(s)}%` : stName(s).toUpperCase()};
@@ -1654,31 +1748,36 @@ function camOpen(it, s, gid){
   $('#camGhost').style.opacity = $('#camOp').value / 100;
   $('#camT').textContent = `KONDISI ${stNum(s) != null ? stNum(s) + '%' : stName(s)} · STA ${fmtSta(it.sta, '+')}` + (it.ph[s] ? ' · sudah ada foto' : '') + (zero && s !== zero && !r ? ' · belum ada foto 0%, tanpa bayangan' : '');
   const nx = camNextItem(); $('#camNext').dataset.has = nx ? '1' : ''; $('#camNext span').textContent = nx ? 'Lanjut ' + fmtSta(nx.sta, '+') : '';
-  if (camNo || !navigator.mediaDevices?.getUserMedia) { if (navigator.userActivation && !navigator.userActivation.isActive) return camShow('msg', 'Ketuk "Kamera HP" untuk memotret.'); return camNative(); }
+  if (camNo || !navigator.mediaDevices?.getUserMedia) { if (again || navigator.userActivation && !navigator.userActivation.isActive) return camShow('msg', 'Ketuk "Kamera HP" untuk memotret.'); return camNative(); }
   camLive(); }
-function camOpenEx(x, gid){
+function camOpenEx(x, gid, again){
   cam = {pid:P.id, gid, ex:x.id, s:'x', ref:'', sta:x.sta != null ? 'STA ' + fmtSta(x.sta, '+') : '', cond:x.cap || ''};
   capLoad().then(() => { geoStart(); capUi(); if (cam?.mode === 'rev') camStamp(); });
   $('#camGhost').removeAttribute('src'); $('#camT').textContent = 'Foto tambahan' + (cam.sta ? ' · ' + cam.sta : ''); $('#camNext').dataset.has = '';
-  if (camNo || !navigator.mediaDevices?.getUserMedia) { if (navigator.userActivation && !navigator.userActivation.isActive) return camShow('msg', 'Ketuk "Kamera HP" untuk memotret.'); return camNative(); }
+  if (camNo || !navigator.mediaDevices?.getUserMedia) { if (again || navigator.userActivation && !navigator.userActivation.isActive) return camShow('msg', 'Ketuk "Kamera HP" untuk memotret.'); return camNative(); }
   camLive(); }
-async function camLive(){ const me = cam; camShow('live', 'Membuka kamera…');
+async function camLive(){ const me = cam, gen = ++camGen, stale = () => cam !== me || gen !== camGen; me.opening = gen; stopCam(); camShow('live', 'Membuka kamera…');
   try { const open = () => navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:4096}, height:{ideal:3072}}});
-    let st; for (let n = 0; ; n++) { try { st = await open(); break; } catch (e) { if (n >= 2 || /NotAllowed|NotFound|Security/.test(e.name)) throw e; await new Promise(r => setTimeout(r, 500)); if (cam !== me) return; } }
-    if (cam !== me) return st.getTracks().forEach(t => t.stop());
+    let st; for (let n = 0; ; n++) { try { st = await open(); break; } catch (e) { if (n >= 2 || /NotAllowed|NotFound|Security/.test(e.name)) throw e; await new Promise(r => setTimeout(r, 500)); if (stale()) return; } }
+    if (stale()) return st.getTracks().forEach(t => t.stop());
     stopCam(); me.stream = st; $('#camV').srcObject = st; $('#camV').play().catch(() => {}); camShow('live');
+    st.getVideoTracks()[0].onended = () => { if (cam === me && me.stream === st) setTimeout(camResume, 600); };
     $('#tgTorch').hidden = !st.getVideoTracks()[0].getCapabilities?.().torch; }
-  catch (e) { if (cam !== me) return; if (/NotAllowed|NotFound|Security/.test(e.name)) camNo = true; camShow('msg', 'Kamera dalam aplikasi tidak bisa dibuka. Ketuk "Kamera HP".'); } }
-function camReview(blob, native){ stopCam(); if (cam.shotUrl) URL.revokeObjectURL(cam.shotUrl);
-  cam.blob = blob; cam.native = native; cam.shotUrl = URL.createObjectURL(blob); $('#camShot').src = cam.shotUrl; camShow('rev'); camStamp(); }
+  catch (e) { if (stale()) return; if (/NotAllowed|NotFound|Security/.test(e.name)) camNo = true; camShow('msg', 'Kamera dalam aplikasi tidak bisa dibuka. Ketuk "Kamera HP".'); }
+  finally { if (me.opening === gen) me.opening = 0; } }
+async function camCrop(){ const me = cam, raw = me.raw, seq = me.cropSeq = (me.cropSeq || 0) + 1; me.blob = null;
+  let b = raw; try { b = await ratioCrop(raw); } catch (e) {}
+  if (cam !== me || me.cropSeq !== seq || me.raw !== raw) return; me.blob = b; camStamp(); if (!$('#capBox').hidden) capGrab(); }
+function camReview(blob, native){ camGen++; stopCam(); if (cam.shotUrl) URL.revokeObjectURL(cam.shotUrl);
+  cam.raw = blob; cam.native = native; cam.shotUrl = URL.createObjectURL(blob); $('#camShot').src = cam.shotUrl; camShow('rev'); capLoad().then(() => { if (cam?.raw === blob) camCrop(); }); }
 $('#camSnap').onclick = () => { const v = $('#camV'); if (!cam || !v.videoWidth) return; const me = cam, c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
   const n = camRotN();
-  c.toBlob(async b => { if (b && n) b = (await toJpeg(await decode(b), 100000, .93, n)).b; if (b && cam === me) { me.at = Date.now(); camReview(b, false); } }, 'image/jpeg', .93); };
+  c.toBlob(async b => { if (b && n) b = (await toJpeg(await decode(b), 100000, .93, n)).b; if (b && cam === me) { me.at = Date.now(); me.hdg = hdgFresh(); camReview(b, false); } }, 'image/jpeg', .93); };
 $('#camRot').onclick = async () => { const me = cam; if (!me?.blob) return; busy('Memutar foto…');
-  try { const r = await toJpeg(await decode(me.blob), 100000, .93, 1); if (cam === me) camReview(r.b, me.native); } catch (e) { toast('Gagal memutar foto'); }
+  try { const r = await toJpeg(await decode(me.raw || me.blob), 100000, .93, 1); if (cam === me) camReview(r.b, me.native); } catch (e) { toast('Gagal memutar foto'); }
   busy(); };
-$('#camNat').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f && cam) { cam.at = Date.now(); camReview(f, true); } };
-$('#camNat').addEventListener('cancel', () => { if (cam && !cam.blob && $('#camBox').hidden) cam = null; });
+$('#camNat').onchange = e => { const f = e.target.files[0]; e.target.value = ''; camWait(); if (cam) cam.nat = false; if (f && cam) { cam.at = Date.now(); cam.hdg = null; camReview(f, true); } else camResume(); };
+$('#camNat').addEventListener('cancel', () => { camWait(); if (!cam) return; cam.nat = false; if (!cam.blob && $('#camBox').hidden) cam = null; else camResume(); });
 $$('[data-cam-x]').forEach(b => b.onclick = camClose);
 $$('[data-cam-nat]').forEach(b => b.onclick = camNative);
 $('#camRetry').onclick = () => cam.native ? camNative() : camLive();
@@ -1694,8 +1793,19 @@ async function camSave(next){ const me = cam; if (!me?.blob || me.saving) return
   catch (e) { me.saving = false; busy(); toast('Foto tidak bisa disimpan.'); } }
 $('#camUse').onclick = () => camSave(false);
 $('#camNext').onclick = () => camSave(true);
-document.addEventListener('visibilitychange', () => { if (document.hidden && cam?.stream) { stopCam(); camShow('msg', 'Kamera dihentikan. Tutup lalu ketuk "Ambil foto" lagi.'); } });
-
+document.addEventListener('visibilitychange', () => { if (!cam) return;
+  if (document.hidden) { if (cam.stream || cam.opening) { camGen++; cam.opening = 0; stopCam(); } return; }
+  const me = cam; setTimeout(camResume, 350);
+  /* sebagian HP tidak memberi tanda saat Kamera HP dibatalkan */
+  if (me.nat) setTimeout(() => { if (cam === me && me.nat) { me.nat = false; camWait(); camResume(); } }, 2500); });
+window.addEventListener('focus', () => setTimeout(camResume, 500));
+window.addEventListener('pageshow', () => setTimeout(camResume, 500));
+/* halaman sempat dimuat ulang oleh HP saat memakai Kamera HP: buka lagi STA yang sama */
+function camRestore(){ let w; try { w = JSON.parse(localStorage.getItem('stadoc-camwait')); } catch (e) {} camWait();
+  if (!w || Date.now() - w.at > 600000 || w.pid !== P?.id) return; const g = P.groups.find(x => x.id === w.gid); if (!g) return;
+  const it = w.ex ? g.list?.find(x => x.id === w.ex) : g.items?.find(x => x.id === w.id); if (!it) return;
+  if (w.ex) camOpenEx(it, w.gid, true); else camOpen(it, w.s, w.gid, true);
+  toast('Foto dari Kamera HP belum masuk karena aplikasi dimuat ulang. Silakan potret lagi.'); }
 const GAL_MAX = 20; let galSet = [];
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function galList(){ const out = [];
@@ -2772,7 +2882,7 @@ document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey)) retur
   if (!projList.length) { if (!db) await blank(); else { busy('Membuat proyek contoh…');
     try { await Promise.race([createDemo(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]); } catch (e) { if (!P) await blank(); } } }
   else { const last = await idb('kv','get','last'); if (!await loadProject(projList.find(p => p.id === last)?.id || projList[0].id)) await createDemo(); }
-  busy(); renderAll();
+  busy(); renderAll(); camRestore();
 })();
 /* ---------- cubit untuk memperbesar pratinjau ---------- */
 const ZSEL = '.prevbox, .pages';
