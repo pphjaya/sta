@@ -205,8 +205,9 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
   </div>
   </div></details>
   <details class="grp" id="gChk"><summary><span>Cek kelengkapan foto<span class="note gsum" id="chkSum"></span></span></summary><div id="chkBody"></div></details>
-  <details class="grp" id="gKel"><summary>Kelola item, tahap &amp; hapus</summary><div>
+  <details class="grp" id="gKel"><summary><span id="gKelT">Kelola item, tahap &amp; hapus</span></summary><div>
     <h3>Item pekerjaan</h3>
+    <div class="btns" id="gBar2" style="margin-bottom:10px"></div>
     <div class="btns"><button class="btn sm pri" id="gNew">+ Item</button><button class="btn sm" id="gRen">Ganti nama</button><button class="btn sm" id="gUp" aria-label="Geser ke kiri">◀</button><button class="btn sm" id="gDown" aria-label="Geser ke kanan">▶</button><button class="btn sm bad" id="gDel">Hapus item</button></div>
     <p class="note" id="gNote" style="margin-bottom:0"></p>
     <div id="kelStd">
@@ -214,7 +215,7 @@ main{max-width:1240px;margin:auto;padding:20px max(4vw,14px) 60px}
     <h3>Tahap foto</h3>
     <div class="stagebar" id="stBar" style="margin:0 0 8px"></div>
     <div class="btns"><button class="btn sm pri" id="stNew">+ Tahap</button><button class="btn sm" id="stRen">Ganti nama</button><button class="btn sm" id="stUp" aria-label="Geser ke kiri">◀</button><button class="btn sm" id="stDown" aria-label="Geser ke kanan">▶</button><button class="btn sm bad" id="stDel">Hapus tahap</button></div>
-    <p class="note" style="margin-bottom:0">Berlaku untuk Umum dan semua item. Urutan di sini adalah urutan cetak.</p>
+    <p class="note" style="margin-bottom:0">Berlaku untuk semua item. Urutan di sini adalah urutan cetak.</p>
   </div>
     <div class="sub" id="selHome"><h3>Pilih, pindahkan, hapus massal</h3><div id="selWrap"><div class="btns" style="margin-top:12px"><button class="btn sm" id="selMode">Pilih STA</button><span id="selBar" class="btns hide"><button class="btn sm" id="selAll">Pilih semua</button><button class="btn sm" id="selNone">Batal pilih</button><span class="note" id="selInfo" style="margin:0"></span></span><span style="flex:1"></span><button class="btn sm" id="mvBtn">Pindahkan ke item…</button><button class="btn sm bad" id="bulkDel">Hapus massal…</button></div></div></div>
     </div>
@@ -1339,14 +1340,17 @@ function renderLoose(){ const L = P.loose;
     : `<p class="note" style="grid-column:1/-1">Belum ada foto tanpa STA untuk tahap ${esc(stName(lsSt))}.</p>`; }
 function renderGroups(){ const g = grp(), ex = g.type === 'extra', it = g.type === 'item';
   $('#gBar').innerHTML = P.groups.map(x => `<button class="chip" data-g="${x.id}" aria-pressed="${x === g}">${esc(x.name)}</button>`).join('');
-  $('#gRen').disabled = $('#gUp').disabled = $('#gDown').disabled = $('#gDel').disabled = !it;
-  $('#gNote').textContent = it ? `Nama item bisa ditulis di kop dengan {item}.` : ex ? 'Foto bebas di luar item.' : 'Umum: dokumentasi keseluruhan per STA, tanpa nama item.';
+  $('#gUp').disabled = $('#gDown').disabled = $('#gDel').disabled = !it; $('#gRen').disabled = ex;
+  const nm = g.name.length > 18 ? g.name.slice(0, 17) + '…' : g.name;
+  $('#gKelT').textContent = 'Kelola · ' + (it ? 'Item: ' : '') + nm; $('#gRen').textContent = ex ? 'Ganti nama' : 'Ganti nama ' + nm; $('#gDel').textContent = it ? 'Hapus item ' + nm : 'Hapus item';
+  $('#gBar2').innerHTML = P.groups.filter(x => x.type !== 'extra').map(x => `<button class="chip" data-g="${x.id}" aria-pressed="${x === g}">${esc(x.name)}</button>`).join('');
+  $('#gNote').textContent = it ? `Nama item bisa ditulis di kop dengan {item}.` : ex ? 'Foto bebas di luar item.' : `${g.name}: dokumentasi keseluruhan per STA, tanpa nama item di kop. Bisa diganti nama, tidak bisa dihapus atau digeser.`;
   $('#exCard').classList.toggle('hide', !ex); $('#stdFoto').classList.toggle('hide', ex);
   if (ex) $('#exGrid').innerHTML = g.list.map((x, i) => `<div class="ex" data-i="${i}"><div class="lc"><img src="${esc(urls[x.ph.k] || '')}" alt="Foto tambahan ${i + 1}" loading="lazy"><span class="tag">${i + 1}</span>
     <div class="acts"><button data-xm="-1" aria-label="Geser ke kiri">◀</button><button data-xm="1" aria-label="Geser ke kanan">▶</button><button data-xr>Putar</button><button data-xx aria-label="Hapus">✕</button></div></div>
     <input class="in" data-x="sta" value="${x.sta != null ? esc(fmtSta(x.sta, '+')) : ''}" placeholder="STA (boleh kosong)" inputmode="decimal" style="margin-top:4px"><input class="in" data-x="seg" value="${esc(x.seg || '')}" placeholder="Segmen" style="margin-top:4px"><input class="in" data-x="cap" value="${esc(x.cap || '')}" placeholder="Keterangan foto" style="margin-top:4px"></div>`).join('') || '<p class="note" style="grid-column:1/-1">Belum ada foto tambahan.</p>'; }
 function setGroup(id){ P.active = id; sel.clear(); selOn = false; saveP(); renderFoto(); }
-$('#gBar').onclick = e => { const b = e.target.closest('[data-g]'); if (b) setGroup(b.dataset.g); };
+$('#gBar').onclick = $('#gBar2').onclick = e => { const b = e.target.closest('[data-g]'); if (b) setGroup(b.dataset.g); };
 $('#gNew').onclick = async () => { const n = await ask('Item pekerjaan baru', 'Contoh: Bronjong dengan kawat galvanis, Galian tanah, Drainase.', 'Buat', ''); if (!n) return;
   const g = {id:uid(), type:'item', name:n, items:[], loose:{}, ...copyFmt(grp())}; P.groups.splice(P.groups.findIndex(x => x.type === 'extra'), 0, g); stdStages(P.stageList); useStages(P); setGroup(g.id); };
 $('#gRen').onclick = async () => { const g = grp(); const n = await ask('Ganti nama item', '', 'Simpan', g.name); if (n) { g.name = n; saveP(); renderFoto(); } };
@@ -1407,7 +1411,7 @@ function renderChk(){ const g = grp(), box = $('#chkBody'); if (g.type === 'extr
       return `<tr data-id="${it.id}"><td><button data-ckgo>${sta}</button></td>${st.map(s => `<td>${it.ph[s] ? `<button data-ckgo aria-label="${sta} ${esc(stName(s))} sudah ada">✓</button>` : `<label>+<input type="file" accept="image/*" data-stage="${s}" aria-label="Isi foto ${sta} ${esc(stName(s))}"></label>`}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`); }
 /* lembar rekap kelengkapan: semua bagian per STA, hanya membaca data */
 function rekapData(){ const st = chkStages(), parts = P.groups.filter(g => g.type !== 'extra' && (g.items || []).length).map(g => { const all = g.items.slice().sort((a, b) => a.sta - b.sta), miss = all.filter(it => st.some(s => !it.ph[s]));
-    return {name:g.type === 'item' ? g.name : 'Umum', total:all.length, done:all.length - miss.length, kurang:chkMissing(g, st), miss, rows:chkOnly ? miss : all}; });
+    return {name:g.name, total:all.length, done:all.length - miss.length, kurang:chkMissing(g, st), miss, rows:chkOnly ? miss : all}; });
   return {st, parts, date:new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'})}; }
 const rekapSum = p => `${p.done} dari ${p.total} STA lengkap, kurang ${p.kurang} foto`;
 function rekapText(){ const d = rekapData();
