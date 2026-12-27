@@ -489,7 +489,7 @@ body{padding-bottom:64px}
   <div id="camTools"><button class="tg" id="tgGhost"><svg class="ic" aria-hidden="true"><use href="#i-ghost"/></svg>Bayangan</button><button class="tg" id="tgGrid"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Garis</button><button class="tg" id="tgTorch" aria-pressed="false" hidden><svg class="ic" aria-hidden="true"><use href="#i-torch"/></svg>Lampu</button><button class="tg" id="tgRatio">Rasio: Asli</button><button class="tg" id="tgCap" aria-pressed="false">Cap</button></div>
   <div id="capBox" hidden><div class="caphead"><b>Pengaturan cap</b><button class="btn pri" id="capDone">Selesai</button></div>
     <canvas id="capPrev" aria-label="Contoh hasil cap"></canvas>
-    <div class="capsec"><label><input type="checkbox" data-cap="on"><b>Pakai cap di foto</b></label></div>
+    <div class="capsec"><label><input type="checkbox" data-cap="on"><b>Pakai cap di foto</b></label><label>Salinan untuk galeri<select data-cap="gal"><option value="clean">Tanpa cap</option><option value="cap">Dengan cap</option><option value="both">Keduanya (2 file)</option></select></label></div>
     <div class="capsec"><h4>Data dan urutan baris (atas ke bawah)</h4><div id="capList"></div><span id="capGps"></span></div>
     <div class="capsec"><h4>Teks sendiri (Enter untuk baris baru)</h4><textarea id="capTx" data-cap="text" rows="4" maxlength="400" placeholder="Contoh:&#10;REHABILITASI JALAN&#10;RUAS SAUSU - TAMBU"></textarea></div>
     <div class="capsec"><h4>Tampilan teks</h4><label>Letak<select data-cap="pos"><option value="tl">Kiri atas</option><option value="tc">Tengah atas</option><option value="tr">Kanan atas</option><option value="bl">Kiri bawah</option><option value="bc">Tengah bawah</option><option value="br">Kanan bawah</option></select></label><label>Ukuran<select data-cap="size"><option value="0.75">Kecil</option><option value="1">Sedang</option><option value="1.3">Besar</option></select></label><label>Warna<select data-cap="color"><option value="#ffffff">Putih</option><option value="#ffd400">Kuning</option></select></label><label>Latar<select data-cap="bg"><option value="0">Tanpa</option><option value="0.3">Tipis</option><option value="0.45">Sedang</option><option value="0.7">Gelap</option></select></label></div>
@@ -629,9 +629,9 @@ async function storePhoto(blob){ const bm = await decode(blob); let b, w, h;
   const k = uid(); await idb('ph','put',k,b); urls[k] = URL.createObjectURL(b); return {k, w, h}; }
 /* foto yang dihapus disimpan dulu agar bisa di-undo; dibersihkan saat aplikasi dibuka lagi */
 let trashQ = Promise.resolve();
-function dropPhoto(ph){ if (!ph) return trashQ; return trashQ = trashQ.then(async () => { const t = (await idb('kv','get','trash')) || []; t.push(ph.k); if (ph.gk) t.push(ph.gk); await idb('kv','put','trash',t); }); }
+function dropPhoto(ph){ if (!ph) return trashQ; return trashQ = trashQ.then(async () => { const t = (await idb('kv','get','trash')) || []; t.push(ph.k); if (ph.gk) t.push(ph.gk); if (ph.gc) t.push(ph.gc); await idb('kv','put','trash',t); }); }
 async function purgeTrash(){ const t = await idb('kv','get','trash'); if (!t?.length) return; const used = new Set();
-  for (const e of projList) { const p = await idb('kv','get','p:'+e.id); if (!p) continue; for (const m of JSON.stringify(p).matchAll(/"g?k":"([^"]+)"/g)) used.add(m[1]); }
+  for (const e of projList) { const p = await idb('kv','get','p:'+e.id); if (!p) continue; for (const m of JSON.stringify(p).matchAll(/"(?:g[kc]|k)":"([^"]+)"/g)) used.add(m[1]); }
   for (const k of t) if (!used.has(k)) await idb('ph','del',k); await idb('kv','put','trash',[]); }
 
 /* ---------- undo / redo (tanpa batas selama aplikasi terbuka) ---------- */
@@ -1405,7 +1405,7 @@ $('#exGrid').onclick = async e => { const b = e.target.closest('button'); if (!b
   if (b.hasAttribute('data-xc')) return camOpenEx(a[i], grp().id);
   if (b.dataset.xm) { const j = i + +b.dataset.xm; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; }
   else if (b.hasAttribute('data-xr')) { const f = a[i].ph; busy('Memutar foto…');
-    try { const r = await toJpeg(await decode(await idb('ph','get',f.k)), 4000, .9, 1); await dropPhoto(f); delete f.gk; f.k = uid(); await idb('ph','put',f.k,r.b); urls[f.k] = URL.createObjectURL(r.b); f.w = r.w; f.h = r.h; } catch (err) { toast('Gagal memutar foto'); } busy(); }
+    try { const r = await toJpeg(await decode(await idb('ph','get',f.k)), 4000, .9, 1); await dropPhoto(f); delete f.gk; delete f.gc; f.k = uid(); await idb('ph','put',f.k,r.b); urls[f.k] = URL.createObjectURL(r.b); f.w = r.w; f.h = r.h; } catch (err) { toast('Gagal memutar foto'); } busy(); }
   else { if (!await ask('Hapus foto ini?', `Foto tambahan nomor ${i + 1} akan dihapus.`, 'Hapus')) return; await dropPhoto(a[i].ph); a.splice(i, 1); }
   saveP(); renderFoto(); };
 const stCount = t => { const g = grp(); if (g.type === 'extra') return ''; const a = g.items || []; return ` <small>${a.filter(i => i.ph[t]).length}/${a.length}</small>`; };
@@ -1625,7 +1625,7 @@ function camShow(mode, msg){ const rev = mode === 'rev'; cam.mode = mode;
   camOpts(); hdgShow();
   $('#camMsg').hidden = !msg; $('#camMsg').textContent = msg || ''; camGhostFit(); }
 /* cap di foto: pengaturan milik perangkat, bawaan mati */
-const capSet = {on:false, sta:true, cond:true, item:false, kegiatan:false, ruas:false, date:true, time:true, gps:false, pos:'bl', text:'', size:'1', color:'#ffffff', bg:'0.45', logo:false, logoPos:'tr', compass:false, hdgPos:'tl', ratio:'', showText:true, joinSC:true, joinDT:true, order:['sta','cond','item','kegiatan','ruas','date','time','gps','text'], presets:[]};
+const capSet = {on:false, sta:true, cond:true, item:false, kegiatan:false, ruas:false, date:true, time:true, gps:false, pos:'bl', text:'', size:'1', color:'#ffffff', bg:'0.45', logo:false, logoPos:'tr', compass:false, hdgPos:'tl', ratio:'', gal:'clean', showText:true, joinSC:true, joinDT:true, order:['sta','cond','item','kegiatan','ruas','date','time','gps','text'], presets:[]};
 let geo = null, geoW = null, geoErr = '', capSeq = 0, hdg = null, capLogo = null, capBase = null;
 const geoFresh = () => geo && Date.now() - geo.at < 120000;
 const hdgFresh = () => hdg && Date.now() - hdg.at < 5000 ? hdg.v : null;
@@ -1747,7 +1747,7 @@ $('#capLogoF').onchange = async e => { const f = e.target.files[0]; e.target.val
   try { const bm = await decode(f), q = Math.min(1, 600/Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bm.width*q)); c.height = Math.max(1, Math.round(bm.height*q)); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
     const b = await new Promise(r => c.toBlob(r, 'image/png')); capLogo = await decode(b); await idb('kv','put','caplogo',b); capSet.logo = true; capChanged(); }
   catch (err) { toast('Gambar logo tidak bisa dibaca.'); } };
-const CAP_KEYS = ['on','sta','cond','item','kegiatan','ruas','date','time','gps','pos','text','size','color','bg','logo','logoPos','compass','hdgPos','ratio','showText','joinSC','joinDT','order'];
+const CAP_KEYS = ['on','sta','cond','item','kegiatan','ruas','date','time','gps','pos','text','size','color','bg','logo','logoPos','compass','hdgPos','ratio','showText','joinSC','joinDT','order','gal'];
 $('#capPreSave').onclick = () => { const name = $('#capPreName').value.trim(); if (!name) return toast('Isi nama preset dulu.'); const v = {}; CAP_KEYS.forEach(k => v[k] = capSet[k]);
   let i = capSet.presets.findIndex(x => x.name === name); if (i < 0) i = capSet.presets.push({name, v}) - 1; else capSet.presets[i].v = v; $('#capPreName').value = ''; capSaveSet(); capPreList(String(i)); toast('Preset disimpan.'); };
 $('#capPre').onchange = e => { const x = capSet.presets[e.target.value]; if (!x || e.target.value === '') return; Object.assign(capSet, x.v); capChanged(); capGrab(); camGhostFit(); };
@@ -1812,7 +1812,7 @@ async function camSave(next){ const me = cam; if (!me?.blob || me.saving) return
   if (!it) { camClose(); return toast('STA tujuan sudah tidak ada.'); }
   const nx = next ? camNextItem() : null;
   busy('Menyimpan foto…');
-  try { await capLoaded; await me.capP; const ph = await storePhoto(me.stamped || me.blob), gk = uid(); await idb('ph','put',gk,me.blob); ph.gk = gk; ph.at = Date.now();
+  try { await capLoaded; await me.capP; const st = me.stamped, ph = await storePhoto(st || me.blob), gal = st ? capSet.gal : 'clean'; if (gal !== 'clean') { ph.gc = uid(); await idb('ph','put',ph.gc,st); } if (gal !== 'cap') { ph.gk = uid(); await idb('ph','put',ph.gk,me.blob); } ph.at = Date.now();
     const old = me.ex ? it.ph : it.ph[me.s]; if (me.ex) it.ph = ph; else it.ph[me.s] = ph; await dropPhoto(old); saveP(); camClose(); busy(); renderFoto(); if (sheetAt) redrawPrev(); toast('Foto masuk ke slot');
     if (nx) { camOpen(nx, me.s, me.gid); } }
   catch (e) { me.saving = false; busy(); toast('Foto tidak bisa disimpan.'); } }
@@ -1834,8 +1834,8 @@ function camRestore(){ let w; try { w = JSON.parse(localStorage.getItem('stadoc-
 const GAL_MAX = 20; let galSet = [];
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function galList(){ const out = [];
-  for (const g of P?.groups || []) for (const it of g.items || []) for (const [s, ph] of Object.entries(it.ph)) if (ph?.gk) out.push({g, it, s, ph});
-  for (const g of P?.groups || []) for (const it of g.list || []) if (it.ph?.gk) out.push({g, it, s:'x', ph:it.ph});
+  for (const g of P?.groups || []) for (const it of g.items || []) for (const [s, ph] of Object.entries(it.ph)) if (ph?.gk || ph?.gc) out.push({g, it, s, ph});
+  for (const g of P?.groups || []) for (const it of g.list || []) if (it.ph?.gk || it.ph?.gc) out.push({g, it, s:'x', ph:it.ph});
   return out.sort((a, b) => a.ph.at - b.ph.at); }
 function galName(x){ const c = t => String(t || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
   if (x.s === 'x') return [c(P.name), 'Foto tambahan', x.it.sta != null ? 'STA ' + fmtSta(x.it.sta, '+') : '', c(x.it.cap)].filter(Boolean).join(' - ') + '.jpg';
@@ -1843,18 +1843,22 @@ function galName(x){ const c = t => String(t || '').replace(/[\\/:*?"<>|]+/g, ' 
   return [c(P.name), x.g.type === 'item' ? c(x.g.name) : '', 'KONDISI ' + st, 'STA ' + fmtSta(x.it.sta, '+')].filter(Boolean).join(' - ') + '.jpg'; }
 function renderGal(){ const n = galList().length; $('#galBar').hidden = !n; $('#galMsg').textContent = n + ' foto dari kamera belum disimpan ke galeri.'; }
 $('#galOpen').onclick = async () => { const all = galList(), used = new Set(); galSet = []; busy('Menyiapkan foto…');
-  for (const x of all.slice(0, GAL_MAX)) { let b = await idb('ph','get',x.ph.gk) || await idb('ph','get',x.ph.k); if (!b) continue;
-    if (b.type !== 'image/jpeg') b = (await toJpeg(await decode(b), 100000, .93)).b;
-    let n = galName(x), i = 2; while (used.has(n)) n = galName(x).replace(/\.jpg$/, ` (${i++}).jpg`); used.add(n);
-    galSet.push({ph:x.ph, file:new File([b], n, {type:'image/jpeg'})}); }
+  let done = 0;
+  for (const x of all) { if (galSet.length >= GAL_MAX - 1) break;
+    for (const [key, tail] of [['gk', ''], ['gc', ' - cap']]) { if (!x.ph[key]) continue;
+      let b = await idb('ph','get',x.ph[key]) || await idb('ph','get',x.ph.k); if (!b) continue;
+      if (b.type !== 'image/jpeg') b = (await toJpeg(await decode(b), 100000, .93)).b;
+      const base = galName(x).replace(/\.jpg$/, tail); let n = base + '.jpg', i = 2; while (used.has(n)) n = `${base} (${i++}).jpg`; used.add(n);
+      galSet.push({ph:x.ph, file:new File([b], n, {type:'image/jpeg'})}); }
+    done++; }
   busy(); if (!galSet.length) return toast('Tidak ada foto yang bisa disimpan.');
   const share = isIOS && navigator.canShare?.({files:galSet.map(x => x.file)});
-  $('#galP').textContent = `${galSet.length} foto siap${all.length > galSet.length ? ` (dari ${all.length}, sisanya sesudah ini)` : ''}. ` + (share ? 'Ketuk Simpan, lalu pilih "Simpan Gambar".' : isIOS ? 'Di perangkat ini foto disimpan lewat menu File.' : 'Foto masuk folder Download. Jika diminta, izinkan unduh banyak file.');
+  $('#galP').textContent = `${galSet.length} file foto siap${all.length > done ? ` (dari ${all.length} foto, sisanya sesudah ini)` : ''}. ` + (share ? 'Ketuk Simpan, lalu pilih "Simpan Gambar".' : isIOS ? 'Di perangkat ini foto disimpan lewat menu File.' : 'Foto masuk folder Download. Jika diminta, izinkan unduh banyak file.');
   $('#galDlg').hidden = false; };
 $('#galNo').onclick = () => $('#galDlg').hidden = true;
 async function galDone(){ $('#galDlg').hidden = true;
   if (!await ask('Fotonya sudah tersimpan?', 'Periksa Galeri atau folder File. Jika "Sudah", foto ini tidak ditawarkan lagi. Foto di aplikasi tetap ada.', 'Sudah')) return;
-  for (const x of galSet) { await dropPhoto({k:x.ph.gk}); delete x.ph.gk; }
+  for (const x of galSet) for (const key of ['gk','gc']) if (x.ph[key]) { await dropPhoto({k:x.ph[key]}); delete x.ph[key]; }
   galSet = []; saveP(); renderFoto(); }
 $('#galGo').onclick = async () => { const files = galSet.map(x => x.file);
   if (isIOS && navigator.canShare?.({files})) { try { await navigator.share({files}); } catch (e) { if (e?.name !== 'AbortError') toast('Menu berbagi tidak bisa dibuka. Pakai "Simpan sebagai ZIP".'); return; } }
@@ -1899,7 +1903,7 @@ $('#list').addEventListener('click', async e => { const v = e.target.closest('im
   const b = e.target.closest('button'); if (!b) return; const it = itemOf(b); if (!it) return;
   if (b.dataset.cam) camOpen(it, b.dataset.cam);
   else if (b.dataset.rot) { const f = it.ph[b.dataset.rot]; busy('Memutar foto…');
-    try { const bm = await decode(await idb('ph','get',f.k)); const r = await toJpeg(bm, 4000, .9, 1); await dropPhoto(f); delete f.gk; f.k = uid(); await idb('ph','put',f.k,r.b);
+    try { const bm = await decode(await idb('ph','get',f.k)); const r = await toJpeg(bm, 4000, .9, 1); await dropPhoto(f); delete f.gk; delete f.gc; f.k = uid(); await idb('ph','put',f.k,r.b);
       urls[f.k] = URL.createObjectURL(r.b); f.w = r.w; f.h = r.h; saveP(); } catch (err) { toast('Gagal memutar foto'); }
     busy(); renderFoto(); }
   else if (b.dataset.rm) { if (!await ask('Hapus foto?', `Foto ${stName(b.dataset.rm)} di STA ${fmtSta(it.sta, '+')} akan dihapus.`, 'Hapus')) return;
@@ -2758,7 +2762,7 @@ $('#dupOk').onclick = async () => { const full = $$('[name=dupMode]')[0].checked
   $('#dup').hidden = true; await flushP(); busy('Menduplikat…'); const p = clone(P); p.id = uid(); p.name = name; delete p.demo;
   p.groups = clone(P.groups);
   if (!full) p.groups.forEach(g => { g.items = keepSta ? (g.items || []).map(it => ({id:uid(), sta:it.sta, seg:it.seg, ph:{}})) : []; g.loose = {}; if (g.list) g.list = []; });
-  else for (const f of allPh(p)) { const b = await idb('ph','get',f.k), k = uid(); await idb('ph','put',k,b); urls[k] = URL.createObjectURL(b); f.k = k; delete f.gk; }
+  else for (const f of allPh(p)) { const b = await idb('ph','get',f.k), k = uid(); await idb('ph','put',k,b); urls[k] = URL.createObjectURL(b); f.k = k; delete f.gk; delete f.gc; }
   await addProject(p); busy(); renderAll(); toast('Proyek diduplikat: ' + name); };
 $('#delProj').onclick = async () => { if (!await ask('Hapus proyek?', `"${P.name}" beserta semua fotonya akan dihapus dari perangkat ini. Simpan backup dulu bila masih diperlukan.`, 'Hapus permanen')) return;
   for (const f of allPh(P)) await dropPhoto(f); await idb('kv','del','p:'+P.id); await idb('kv','del','bk:'+P.id);
@@ -2774,7 +2778,7 @@ $('#bkExp').onclick = async () => { await flushP(); busy('Menyiapkan backup…')
   if (await saveFile(safeName('Backup ' + P.name + ' ' + stamp()) + '.json', data)) await bkMark(); };
 $('#bkImp').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; busy('Mengimpor backup…');
   try { const j = JSON.parse(await f.text()); if (j.type !== 'stadoc-project') throw 0; await flushP(); const p = migrate(j.project); p.id = uid(); delete p.demo;
-    const add = async ph => { const d = ph && j.photos[ph.k]; if (!d) return false; const b = d2b(d), k = uid(); await idb('ph','put',k,b); urls[k] = URL.createObjectURL(b); ph.k = k; delete ph.gk; return true; };
+    const add = async ph => { const d = ph && j.photos[ph.k]; if (!d) return false; const b = d2b(d), k = uid(); await idb('ph','put',k,b); urls[k] = URL.createObjectURL(b); ph.k = k; delete ph.gk; delete ph.gc; return true; };
     for (const g of p.groups) { for (const it of g.items) for (const s of Object.keys(it.ph)) if (it.ph[s] && !await add(it.ph[s])) delete it.ph[s];
       for (const s of Object.keys(g.loose)) { const keep = []; for (const l of g.loose[s]) if (await add(l.ph)) keep.push(l); g.loose[s] = keep; }
       if (g.list) { const keep = []; for (const x of g.list) if (await add(x.ph)) keep.push(x); g.list = keep; } }

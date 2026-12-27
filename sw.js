@@ -1,5 +1,5 @@
-/* versi 0b4d808e */
-const C = 'sta-0b4d808e', BIG = 'sta-kamus';
+/* versi e1ca6d73 */
+const C = 'sta-e1ca6d73', BIG = 'sta-kamus';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(Promise.all([
   caches.open(C).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'].map(u => new Request(u, {cache:'reload'})))),
   caches.open(BIG).then(async c => await c.match('eng-traineddata.gz.txt') || c.add('eng-traineddata.gz.txt'))])); });
