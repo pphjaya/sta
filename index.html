@@ -496,6 +496,9 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const K = 0.3528; // pt -> mm
 const DEF_STAGES = [{id:'0', name:'0%'}, {id:'50', name:'50%'}, {id:'100', name:'100%'}, {id:'pl', name:'Pelaksanaan'}];
 let STAGES = DEF_STAGES.map(x => x.id), SL = DEF_STAGES;
+/* 0%, 50%, 100% selalu disediakan saat proyek atau item baru; tetap bisa dihapus */
+const stdStages = list => { for (const n of [0, 50, 100]) { const pct = x => x.name.match(/^(\d+)\s*%$/)?.[1]; if (list.some(x => pct(x) != null && +pct(x) === n)) continue;
+  let at = list.findIndex(x => +pct(x) > n); if (at < 0) at = list.reduce((k, x, i) => pct(x) != null ? i + 1 : k, 0); list.splice(at, 0, {id:list.some(x => x.id === String(n)) ? 's' + uid() : String(n), name:n + '%'}); } return list; };
 const useStages = p => { SL = p.stageList || DEF_STAGES; STAGES = SL.map(x => x.id); };
 const stName = id => SL.find(x => x.id === id)?.name ?? id;
 const stNum = id => String(stName(id)).match(/^\s*(\d+)\s*%\s*$/)?.[1] ?? null;
@@ -1345,7 +1348,7 @@ function renderGroups(){ const g = grp(), ex = g.type === 'extra', it = g.type =
 function setGroup(id){ P.active = id; sel.clear(); selOn = false; saveP(); renderFoto(); }
 $('#gBar').onclick = e => { const b = e.target.closest('[data-g]'); if (b) setGroup(b.dataset.g); };
 $('#gNew').onclick = async () => { const n = await ask('Item pekerjaan baru', 'Contoh: Bronjong dengan kawat galvanis, Galian tanah, Drainase.', 'Buat', ''); if (!n) return;
-  const g = {id:uid(), type:'item', name:n, items:[], loose:{}, ...copyFmt(grp())}; P.groups.splice(P.groups.findIndex(x => x.type === 'extra'), 0, g); setGroup(g.id); };
+  const g = {id:uid(), type:'item', name:n, items:[], loose:{}, ...copyFmt(grp())}; P.groups.splice(P.groups.findIndex(x => x.type === 'extra'), 0, g); stdStages(P.stageList); useStages(P); setGroup(g.id); };
 $('#gRen').onclick = async () => { const g = grp(); const n = await ask('Ganti nama item', '', 'Simpan', g.name); if (n) { g.name = n; saveP(); renderFoto(); } };
 for (const [q, d] of [['#gUp', -1], ['#gDown', 1]]) $(q).onclick = () => { const a = P.groups, i = a.indexOf(grp()), j = i + d; if (a[j]?.type !== 'item') return; [a[i], a[j]] = [a[j], a[i]]; saveP(); renderFoto(); };
 $('#gDel').onclick = async () => { const g = grp(); if (g.type !== 'item') return; const phs = allPh({groups:[g]});
@@ -1993,7 +1996,7 @@ $('#mvNo').onclick = () => $('#mv').hidden = true;
 $('#mvOk').onclick = () => { const src = grp(), all = $('[name=mvScope]:checked').value === 'all';
   let to = P.groups.find(g => g.id === $('#mvTo').value);
   if (!to) { const n = $('#mvName').value.trim(); if (!n) return toast('Isi nama item baru.');
-    to = {id:uid(), type:'item', name:n, items:[], loose:{}, ...copyFmt(grp())}; P.groups.splice(P.groups.findIndex(g => g.type === 'extra'), 0, to); }
+    stdStages(P.stageList); useStages(P); to = {id:uid(), type:'item', name:n, items:[], loose:{}, ...copyFmt(grp())}; P.groups.splice(P.groups.findIndex(g => g.type === 'extra'), 0, to); }
   let moved = 0, kept = 0; const stay = [];
   for (const it of src.items) {
     if (!all && !sel.has(it.id)) { stay.push(it); continue; }
@@ -2552,7 +2555,7 @@ function renderProjSel(){ $('#projSel').innerHTML = projList.map(p => `<option v
 $('#projSel').onchange = async e => { await flushP(); busy('Membuka proyek…'); await loadProject(e.target.value); busy(); renderAll(); };
 $('#newProj').onclick = async () => { const n = await ask('Proyek baru', 'Nama proyek, misalnya "Ruas A – Paket 01 – 2026". Format halaman disalin dari proyek yang sedang terbuka.', 'Buat', ''); if (!n) return;
   await flushP(); const info = {tahun:String(new Date().getFullYear())}; ['kegiatan'].forEach(k => info[k] = P?.info?.[k] || '');
-  await addProject({id:uid(), name:n, info, stageList:clone(P?.stageList || DEF_STAGES), cfg:clone(P?.cfg || DEF_CFG), stages:['0'], items:[], lastInt:50}); renderAll(); showTab('proyek'); toast('Proyek dibuat. Lengkapi data proyeknya di sini.'); };
+  await addProject({id:uid(), name:n, info, stageList:stdStages(clone(P?.stageList || DEF_STAGES)), cfg:clone(P?.cfg || DEF_CFG), stages:['0'], items:[], lastInt:50}); renderAll(); showTab('proyek'); toast('Proyek dibuat. Lengkapi data proyeknya di sini.'); };
 $('#dupProj').onclick = async () => {
   $('#dupName').value = P.name + ' (salinan)'; $$('[name=dupMode]')[0].checked = true; $('#dupSta').checked = true; dupSync(); $('#dup').hidden = false; $('#dupName').focus(); };
 function dupSync(){ $('#dupStaRow').classList.toggle('hide', !$$('[name=dupMode]')[1].checked); }
